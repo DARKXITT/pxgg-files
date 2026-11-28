@@ -28383,8 +28383,56 @@ const Bot = createLucideIcon("Bot", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
+const Boxes = createLucideIcon("Boxes", [
+  [
+    "path",
+    {
+      d: "M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z",
+      key: "lc1i9w"
+    }
+  ],
+  ["path", { d: "m7 16.5-4.74-2.85", key: "1o9zyk" }],
+  ["path", { d: "m7 16.5 5-3", key: "va8pkn" }],
+  ["path", { d: "M7 16.5v5.17", key: "jnp8gn" }],
+  [
+    "path",
+    {
+      d: "M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z",
+      key: "8zsnat"
+    }
+  ],
+  ["path", { d: "m17 16.5-5-3", key: "8arw3v" }],
+  ["path", { d: "m17 16.5 4.74-2.85", key: "8rfmw" }],
+  ["path", { d: "M17 16.5v5.17", key: "k6z78m" }],
+  [
+    "path",
+    {
+      d: "M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z",
+      key: "1xygjf"
+    }
+  ],
+  ["path", { d: "M12 8 7.26 5.15", key: "1vbdud" }],
+  ["path", { d: "m12 8 4.74-2.85", key: "3rx089" }],
+  ["path", { d: "M12 13.5V8", key: "1io7kd" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 const ChevronRight = createLucideIcon("ChevronRight", [
   ["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const CircleCheck = createLucideIcon("CircleCheck", [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
 ]);
 /**
  * @license lucide-react v0.468.0 - ISC
@@ -28429,11 +28477,40 @@ const Clapperboard = createLucideIcon("Clapperboard", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
+const CodeXml = createLucideIcon("CodeXml", [
+  ["path", { d: "m18 16 4-4-4-4", key: "1inbqp" }],
+  ["path", { d: "m6 8-4 4 4 4", key: "15zrgr" }],
+  ["path", { d: "m14.5 4-5 16", key: "e7oirm" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 const Command = createLucideIcon("Command", [
   [
     "path",
     { d: "M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3", key: "11bfej" }
   ]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const Cpu = createLucideIcon("Cpu", [
+  ["rect", { width: "16", height: "16", x: "4", y: "4", rx: "2", key: "14l7u7" }],
+  ["rect", { width: "6", height: "6", x: "9", y: "9", rx: "1", key: "5aljv4" }],
+  ["path", { d: "M15 2v2", key: "13l42r" }],
+  ["path", { d: "M15 20v2", key: "15mkzm" }],
+  ["path", { d: "M2 15h2", key: "1gxd5l" }],
+  ["path", { d: "M2 9h2", key: "1bbxkp" }],
+  ["path", { d: "M20 15h2", key: "19e6y8" }],
+  ["path", { d: "M20 9h2", key: "19tzq7" }],
+  ["path", { d: "M9 2v2", key: "165o2o" }],
+  ["path", { d: "M9 20v2", key: "i2bqo8" }]
 ]);
 /**
  * @license lucide-react v0.468.0 - ISC
@@ -28542,6 +28619,21 @@ const Flame = createLucideIcon("Flame", [
     {
       d: "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z",
       key: "96xj49"
+    }
+  ]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const FolderOpen = createLucideIcon("FolderOpen", [
+  [
+    "path",
+    {
+      d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
+      key: "usdka0"
     }
   ]
 ]);
@@ -28731,6 +28823,30 @@ const Play = createLucideIcon("Play", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
+const Rocket = createLucideIcon("Rocket", [
+  [
+    "path",
+    {
+      d: "M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z",
+      key: "m3kijz"
+    }
+  ],
+  [
+    "path",
+    {
+      d: "m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z",
+      key: "1fmvmk"
+    }
+  ],
+  ["path", { d: "M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0", key: "1f8sc4" }],
+  ["path", { d: "M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5", key: "qeys4" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 const Search = createLucideIcon("Search", [
   ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }],
   ["path", { d: "m21 21-4.3-4.3", key: "1qie3q" }]
@@ -28805,6 +28921,16 @@ const Sun = createLucideIcon("Sun", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
+const Terminal = createLucideIcon("Terminal", [
+  ["polyline", { points: "4 17 10 11 4 5", key: "akl6gq" }],
+  ["line", { x1: "12", x2: "20", y1: "19", y2: "19", key: "q2wloq" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 const ThumbsDown = createLucideIcon("ThumbsDown", [
   ["path", { d: "M17 14V2", key: "8ymqnk" }],
   [
@@ -28872,6 +28998,17 @@ const Wifi = createLucideIcon("Wifi", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
+const Workflow = createLucideIcon("Workflow", [
+  ["rect", { width: "8", height: "8", x: "3", y: "3", rx: "2", key: "by2w9f" }],
+  ["path", { d: "M7 11v4a2 2 0 0 0 2 2h4", key: "xkn7yn" }],
+  ["rect", { width: "8", height: "8", x: "13", y: "13", rx: "2", key: "1cgmvn" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 const Wrench = createLucideIcon("Wrench", [
   [
     "path",
@@ -28915,7 +29052,7 @@ const navItems = [
   { label: "Fix", icon: Wrench },
   { label: "Files", title: "Ficheiros", icon: FileArchive },
   { label: "Formatar", title: "Formatar PC", icon: HardDriveDownload },
-  { label: "AgentsAI", title: "Agents AI", icon: Bot }
+  { label: "AgentsAI", title: "PXGG Agent", icon: Bot }
 ];
 function App() {
   const [page, setPage] = reactExports.useState("Home");
@@ -29347,7 +29484,7 @@ function App() {
       /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Navegação principal", children: navItems.map(({ label, icon: Icon2, title }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `nav-item ${page === label ? "active" : ""}`, onClick: () => navigate(label), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 18, strokeWidth: 1.8 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: title ?? label }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: label === "Formatar" ? getTotalFormatLinks() : label === "AgentsAI" ? getTotalAgentLinks() : ["Games", "SteamGames", "Movies", "Mods", "Fix", "Files"].includes(label) ? getCategoryCount(catalog.items, label) : "" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: label === "Formatar" ? getTotalFormatLinks() : label === "AgentsAI" ? "v1.0" : ["Games", "SteamGames", "Movies", "Mods", "Fix", "Files"].includes(label) ? getCategoryCount(catalog.items, label) : "" })
       ] }, label)) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-divider" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "library-label", children: "HUB" }),
@@ -29394,7 +29531,7 @@ function App() {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "breadcrumb", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PXGG Hub" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "slash", children: "/" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Downloads" ? "Transferências" : page === "SteamGames" ? "Jogos Steam" : page === "AgentsAI" ? "Agents AI" : page })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Downloads" ? "Transferências" : page === "SteamGames" ? "Jogos Steam" : page === "AgentsAI" ? "PXGG Agent" : page })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "top-actions", children: [
@@ -29427,21 +29564,22 @@ function App() {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
-              " BIBLIOTECA PXGG"
+              " ",
+              page === "AgentsAI" ? "OFICIAL PXGG STUDIOS" : "BIBLIOTECA PXGG"
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { children: [
-              page === "Config" ? "Preferências" : page === "SteamGames" ? "Jogos Steam" : page === "Formatar" ? "Formatar PC" : page === "AgentsAI" ? "Agents AI" : page,
+              page === "Config" ? "Preferências" : page === "SteamGames" ? "Jogos Steam" : page === "Formatar" ? "Formatar PC" : page === "AgentsAI" ? "PXGG Agent" : page,
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "accent-dot", children: "." })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Games" ? "Todos os jogos partilhados pela tua crew." : page === "SteamGames" ? "Lista de jogos para a crew jogar em conjunto." : page === "Movies" ? "Filmes para ver diretamente no PXGG Hub." : page === "Mods" ? "Conteúdo para personalizar os teus jogos." : page === "Fix" ? "Correções e patches para jogar em multiplayer." : page === "Formatar" ? "Links diretos e oficiais para instalar os essenciais depois de formatar o PC." : page === "AgentsAI" ? "IDEs, agentes de IA e repositórios de modelos free para descarregar sem gastar nada." : "Define como o PXGG Hub funciona no teu PC." })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Games" ? "Todos os jogos partilhados pela tua crew." : page === "SteamGames" ? "Lista de jogos para a crew jogar em conjunto." : page === "Movies" ? "Filmes para ver diretamente no PXGG Hub." : page === "Mods" ? "Conteúdo para personalizar os teus jogos." : page === "Fix" ? "Correções e patches para jogar em multiplayer." : page === "Formatar" ? "Links diretos e oficiais para instalar os essenciais depois de formatar o PC." : page === "AgentsAI" ? "O teu agente de código autónomo no desktop. Desenvolve com IA, executa ferramentas nativas e gere projetos com total privacidade." : "Define como o PXGG Hub funciona no teu PC." })
           ] }),
           ["Games", "SteamGames", "Movies", "Mods", "Fix", "Files", "Formatar", "AgentsAI"].includes(page) && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "search-box", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 16 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: query, onChange: (e) => setQuery(e.target.value), placeholder: `Pesquisar ${page === "Games" || page === "SteamGames" ? "jogos" : page === "Movies" ? "filmes" : page === "Fix" ? "correções" : page === "Files" ? "ficheiros" : page === "Formatar" ? "programas" : page === "AgentsAI" ? "IDEs e agentes" : "mods"}...` }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: query, onChange: (e) => setQuery(e.target.value), placeholder: `Pesquisar ${page === "Games" || page === "SteamGames" ? "jogos" : page === "Movies" ? "filmes" : page === "Fix" ? "correções" : page === "Files" ? "ficheiros" : page === "Formatar" ? "programas" : page === "AgentsAI" ? "ferramentas e modelos" : "mods"}...` }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
           ] })
         ] }),
-        page === "Formatar" ? /* @__PURE__ */ jsxRuntimeExports.jsx(FormatCatalogView, { catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item), onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "AgentsAI" ? /* @__PURE__ */ jsxRuntimeExports.jsx(AgentsView, { catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item), onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "SteamGames" ? /* @__PURE__ */ jsxRuntimeExports.jsx(SteamGamesView, { items: catalog.items.filter((item) => item.categoryId === "steam-games"), query, onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "Games" || page === "Movies" || page === "Mods" || page === "Fix" || page === "Files" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        page === "Formatar" ? /* @__PURE__ */ jsxRuntimeExports.jsx(FormatCatalogView, { catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item), onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "AgentsAI" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item), onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))), onNotice: setNotice }) : page === "SteamGames" ? /* @__PURE__ */ jsxRuntimeExports.jsx(SteamGamesView, { items: catalog.items.filter((item) => item.categoryId === "steam-games"), query, onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "Games" || page === "Movies" || page === "Mods" || page === "Fix" || page === "Files" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileSettings, { session, account, onSave: saveProfile }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
@@ -31257,24 +31395,345 @@ function LinksView({ groups, query, onOpen, emptyHint }) {
     /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "format-note", children: "Os links marcados como “LINK DIRETO” começam a transferência logo que clicas. Os restantes abrem a página oficial de download, onde escolhes a versão certa." })
   ] });
 }
-function AgentsView({ catalog, query, ratings, onRate, onFeedback, start, onOpen }) {
+const AGENT_RELEASE_DIR = "D:\\Coisinhas do SIZZE\\Projetos\\PXGG AGENT\\release";
+const AGENT_SETUP_PATH = "D:\\Coisinhas do SIZZE\\Projetos\\PXGG AGENT\\release\\PXGG-Agent-Setup.exe";
+const AGENT_PORTABLE_PATH = "D:\\Coisinhas do SIZZE\\Projetos\\PXGG AGENT\\release\\PXGG-Agent-Portable.exe";
+function PXGGAgentView({
+  catalog,
+  query,
+  ratings,
+  onRate,
+  onFeedback,
+  start,
+  onOpen,
+  onNotice
+}) {
+  const [showEcosystem, setShowEcosystem] = reactExports.useState(false);
+  const [copiedPath, setCopiedPath] = reactExports.useState(null);
+  const handleLaunchSetup = async () => {
+    try {
+      if (typeof window !== "undefined" && window.pxgg?.openPath) {
+        onNotice("A abrir o instalador oficial do PXGG Agent (PXGG-Agent-Setup.exe)...");
+        await window.pxgg.openPath(AGENT_SETUP_PATH);
+      } else {
+        onNotice("Instalador disponível no teu computador em: " + AGENT_SETUP_PATH);
+      }
+    } catch (e) {
+      onNotice(`Não foi possível executar diretamente: ${String(e)}. A abrir pasta de releases...`);
+      if (typeof window !== "undefined" && window.pxgg?.openPath) {
+        void window.pxgg.openPath(AGENT_RELEASE_DIR);
+      }
+    }
+  };
+  const handleLaunchPortable = async () => {
+    try {
+      if (typeof window !== "undefined" && window.pxgg?.openPath) {
+        onNotice("A executar a versão portátil do PXGG Agent (PXGG-Agent-Portable.exe)...");
+        await window.pxgg.openPath(AGENT_PORTABLE_PATH);
+      } else {
+        onNotice("Versão portátil disponível no teu computador em: " + AGENT_PORTABLE_PATH);
+      }
+    } catch (e) {
+      onNotice(`Não foi possível executar diretamente: ${String(e)}. A abrir pasta de releases...`);
+      if (typeof window !== "undefined" && window.pxgg?.openPath) {
+        void window.pxgg.openPath(AGENT_RELEASE_DIR);
+      }
+    }
+  };
+  const handleOpenFolder = async () => {
+    try {
+      if (typeof window !== "undefined" && window.pxgg?.openPath) {
+        await window.pxgg.openPath(AGENT_RELEASE_DIR);
+        onNotice("Pasta de releases do PXGG Agent aberta no Explorador.");
+      } else {
+        onNotice("Pasta: " + AGENT_RELEASE_DIR);
+      }
+    } catch (e) {
+      onNotice(`Erro ao abrir pasta: ${String(e)}`);
+    }
+  };
+  const handleCopyPath = (path, label) => {
+    void navigator.clipboard?.writeText(path);
+    setCopiedPath(label);
+    onNotice(`Caminho copiado: ${path}`);
+    setTimeout(() => setCopiedPath(null), 3e3);
+  };
   const search = query.trim().toLowerCase();
-  const items = catalog.items.filter((item) => item.categoryId.toLowerCase().startsWith("agent") && `${item.name} ${item.description} ${item.tags.join(" ")}`.toLowerCase().includes(search));
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(LinksView, { groups: AGENT_GROUPS, query, onOpen, emptyHint: "Pesquisa pelo nome da IDE, agente ou modelo." }),
-    items.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "format-group", children: [
+  const customItems = catalog.items.filter(
+    (item) => item.categoryId.toLowerCase().startsWith("agent") && `${item.name} ${item.description} ${item.tags.join(" ")}`.toLowerCase().includes(search)
+  );
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pxgg-agent-portal", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pxgg-agent-hero", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "agent-hero-glow" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-hero-content", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-badges-row", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "agent-badge agent-badge-primary", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 13 }),
+            " OFICIAL PXGG STUDIOS"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "agent-badge agent-badge-engine", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Cpu, { size: 13 }),
+            " MOTOR OPENCODE v4.3"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "agent-badge agent-badge-version", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Rocket, { size: 13 }),
+            " RELEASE v1.0.0"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "agent-status-pill", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-dot-pulse" }),
+            " 2 Setups Prontos no Teu PC"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-brand-header", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "agent-logo-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 36, strokeWidth: 2.2 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "agent-hero-title", children: [
+              "PXGG ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Agent" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "agent-hero-tagline", children: "O Teu Agente de Código Autónomo no Desktop" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "agent-hero-desc", children: [
+          "Construído sobre o motor robusto do ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "OpenCode v4.3" }),
+          " com interface própria e moderna em React. Lê, edita e gera ficheiros no teu projeto, executa comandos no terminal nativo, reflete passo a passo com raciocínio profundo e conecta-se aos melhores modelos gratuitos e avançados do ecossistema de IA."
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-specs-matrix", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-spec-chip", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "spec-label", children: "Motor" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "spec-val", children: "OpenCode v4.3" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-spec-chip", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "spec-label", children: "Modelos" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "spec-val", children: "OpenCode, Claude, GPT, BeaverAI" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-spec-chip", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "spec-label", children: "Raciocínio" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "spec-val", children: "Low / High / Max Variants" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-spec-chip", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "spec-label", children: "Streaming" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "spec-val", children: "SSE em Tempo Real" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-spec-chip", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "spec-label", children: "Compatibilidade" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "spec-val", children: "Windows 10 / 11 (64-bit)" })
+          ] })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "agent-downloads-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-section-heading", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Centro de Download & Execução" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Escolhe a versão ideal para o teu computador. Os 2 executáveis já se encontram compilados na tua pasta release." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button open-folder-top-btn", onClick: handleOpenFolder, title: "Abrir pasta onde estão os ficheiros", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(FolderOpen, { size: 15 }),
+          " Abrir Pasta de Releases"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-download-grid", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "agent-download-card is-recommended", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-card-badge-row", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "card-pill recommended-pill", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 12 }),
+              " RECOMENDADO"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-size-pill", children: "183.5 MB" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-card-header", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-icon-wrap installer-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(HardDriveDownload, { size: 30 }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "PXGG-Agent-Setup.exe" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-subtitle", children: "Instalador Completo com Assistente NSIS" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "download-card-desc", children: "Instalação padrão no teu sistema. Cria atalhos no Ambiente de Trabalho e Menu Iniciar, regista atalhos e prepara o suporte a atualizações contínuas." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("ul", { className: "download-card-features", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
+              " Cria atalho no Ambiente de Trabalho & Menu Iniciar"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
+              " Permite escolher diretório de instalação personalizado"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
+              " Suporte completo ao ciclo de atualizações da app"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
+              " Melhor escolha para utilização diária no teu PC"
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-card-footer", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button agent-launch-btn setup-launch-btn", onClick: handleLaunchSetup, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 16 }),
+              " Instalar PXGG Agent"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-subactions", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button subaction-btn", onClick: handleOpenFolder, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(FolderOpen, { size: 14 }),
+                " Abrir Ficheiro"
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button subaction-btn", onClick: () => handleCopyPath(AGENT_SETUP_PATH, "setup"), children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Command, { size: 13 }),
+                " ",
+                copiedPath === "setup" ? "Copiado!" : "Copiar Caminho"
+              ] })
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "agent-download-card is-portable", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-card-badge-row", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "card-pill portable-pill", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Zap, { size: 12 }),
+              " PORTABLE STAND-ALONE"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-size-pill", children: "183.3 MB" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-card-header", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-icon-wrap portable-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Boxes, { size: 30 }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "PXGG-Agent-Portable.exe" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-subtitle", children: "Executável Único · Pronto a Abrir" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "download-card-desc", children: "Versão totalmente autónoma que corre diretamente sem instalar. Perfeita para usar a partir de uma pen drive, disco externo ou para testes rápidos." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("ul", { className: "download-card-features", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
+              " Executa sem tocar no registo do Windows"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
+              " Zero dependências externas no sistema operativo"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
+              " Portabilidade total entre qualquer computador Windows"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
+              " Todo o ambiente OpenCode embutido no binário"
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-card-footer", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button agent-launch-btn portable-launch-btn", onClick: handleLaunchPortable, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Rocket, { size: 16 }),
+              " Executar Versão Portátil"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-subactions", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button subaction-btn", onClick: handleOpenFolder, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(FolderOpen, { size: 14 }),
+                " Abrir Ficheiro"
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button subaction-btn", onClick: () => handleCopyPath(AGENT_PORTABLE_PATH, "portable"), children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Command, { size: 13 }),
+                " ",
+                copiedPath === "portable" ? "Copiado!" : "Copiar Caminho"
+              ] })
+            ] })
+          ] })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "agent-features-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "settings-section-heading", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
+          " ARQUITETURA & CAPACIDADES"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "O Que o PXGG Agent Faz" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Projetado de raiz para ser o teu parceiro de programação autónomo, rápido e sem complicações." })
+      ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-features-grid", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CodeXml, { size: 22 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Agente de Código Autónomo" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Lê a estrutura do teu projeto, cria ficheiros, reescreve funções e aplica patches com precisão no diretório escolhido." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zap, { size: 22 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Streaming SSE em Tempo Real" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Visualização instantânea de tokens de raciocínio, pensamentos da IA e chamadas de ferramentas sem bloqueios de interface." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 22 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Variantes de Raciocínio (Low / High / Max)" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Ajusta a intensidade da reflexão do modelo de acordo com a dificuldade da tarefa ou refatoração que estás a executar." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Terminal, { size: 22 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Terminal & Ferramentas Nativas" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Executa comandos reais (cmd, powershell, npm, git), roda testes automatizados e inspeciona logs diretamente no motor." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Workflow, { size: 22 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Sessões Isoladas por Projeto" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Cada pasta de projeto mantém o seu histórico de chat, contexto e estado isolados, permitindo trocar de trabalho sem perdas." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Cpu, { size: 22 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Motor Desacoplado OpenCode" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Reaproveita inteligentemente instâncias ativas do OpenCode ou sobe o seu próprio servidor local com autenticação protegida." })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "agent-quickstart-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "settings-section-heading", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
+          " INÍCIO RÁPIDO"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Como Começar em 3 Passos" })
+      ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quickstart-steps-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quickstart-step-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "step-number", children: "01" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Descarrega ou Executa" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
+            "Clica no botão ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Instalar" }),
+            " para uma instalação permanente ou em ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Executar Portátil" }),
+            " para abrir de imediato."
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quickstart-step-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "step-number", children: "02" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Escolhe a Pasta do Projeto" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "No ecrã inicial do PXGG Agent, escolhe a pasta onde tens os teus ficheiros de código (React, Node, Python, C#, etc.)." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quickstart-step-card", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "step-number", children: "03" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Programa com IA" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Seleciona o modelo favorito no seletor (OpenCode Free, BeaverAI, etc.) e começa a dar instruções ou a pedir correções." })
+        ] })
+      ] })
+    ] }),
+    customItems.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "format-group", style: { marginTop: 32 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "settings-section-heading format-group-heading", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Do catálogo do painel" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Do catálogo da biblioteca" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
-          items.length,
-          " conteúdo",
-          items.length === 1 ? "" : "s",
-          " adicionado",
-          items.length === 1 ? "" : "s",
-          " pelo ModHub"
+          customItems.length,
+          " item(ns) adicionado(s) pelo painel"
         ] })
       ] }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page: "AgentsAI", catalog, query, ratings, onRate, onFeedback, start })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "agent-ecosystem-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ecosystem-toggle-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Ferramentas & IDEs Complementares da Comunidade" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "VS Code, Cursor, Ollama e outros softwares recomendados para o teu setup de desenvolvimento." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", onClick: () => setShowEcosystem(!showEcosystem), children: showEcosystem ? "Ocultar Ferramentas" : `Ver Ferramentas Adicionais (${getTotalAgentLinks()})` })
+      ] }),
+      showEcosystem && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ecosystem-content", children: /* @__PURE__ */ jsxRuntimeExports.jsx(LinksView, { groups: AGENT_GROUPS, query, onOpen, emptyHint: "Pesquisa pelo nome da IDE, agente ou modelo." }) })
     ] })
   ] });
 }
