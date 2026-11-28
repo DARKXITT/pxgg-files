@@ -29545,7 +29545,7 @@ function App() {
             " ",
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pill-text", children: "Online" })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.54"} — Para suporte ou pedidos de jogos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.55"} — Para suporte ou pedidos de jogos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) })
         ] })
       ] }),
       page === "Home" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -29672,7 +29672,7 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
       /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { children: updating ? "A atualizar o PXGG Hub…" : "A procurar atualizações…" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: state.message ?? "A confirmar que tens a versão mais recente antes de iniciar." }),
       (downloading || state.status === "downloaded") && /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: state.status === "downloaded" ? 100 : state.percent ?? 0 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "startup-update-version", children: "VERSÃO INSTALADA · 0.1.54" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "startup-update-version", children: "VERSÃO INSTALADA · 0.1.55" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady })
   ] });
@@ -29732,7 +29732,7 @@ function HomeDashboard({
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "version-glow-dot" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "BUILD v",
-            appVersion || "0.1.54",
+            appVersion || "0.1.55",
             " PRO"
           ] })
         ] })
@@ -30234,7 +30234,7 @@ function AuthFrame({ eyebrow, title, description, foot, appearance, onToggleAppe
         /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 14 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: foot })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.54" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.55" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady })
   ] });
