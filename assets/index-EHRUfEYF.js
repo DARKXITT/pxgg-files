@@ -29044,18 +29044,15 @@ const Zap = createLucideIcon("Zap", [
   ]
 ]);
 const navItems = [
-  { label: "Home", icon: House },
-  { label: "Games", icon: Gamepad2 },
-  { label: "SteamGames", title: "Jogos Steam", icon: Gamepad2 },
+  { label: "Home", title: "Início", icon: House },
+  { label: "Games", title: "GAMES", icon: Gamepad2 },
   { label: "Movies", title: "Filmes", icon: Clapperboard },
-  { label: "Mods", icon: LayoutGrid },
-  { label: "Fix", icon: Wrench },
   { label: "Files", title: "Ficheiros", icon: FileArchive },
-  { label: "Formatar", title: "Formatar PC", icon: HardDriveDownload },
-  { label: "AgentsAI", title: "PXGG Agent", icon: Bot }
+  { label: "Formatar", title: "Formatar PC", icon: HardDriveDownload }
 ];
 function App() {
   const [page, setPage] = reactExports.useState("Home");
+  const [gamesSubTab, setGamesSubTab] = reactExports.useState("games");
   const [query, setQuery] = reactExports.useState("");
   const [catalog, setCatalog] = reactExports.useState({ schemaVersion: 1, updatedAt: "", categories: [], items: [] });
   const catalogRef = reactExports.useRef(catalog);
@@ -29281,10 +29278,24 @@ function App() {
   reactExports.useEffect(() => window.pxgg.onProgress((p) => setDownloads((old) => [...old.filter((x) => x.id !== p.id), p])), []);
   reactExports.useEffect(() => window.pxgg.onMovieFullscreen(setMovieFullscreen), []);
   reactExports.useEffect(() => window.pxgg.onCatalogNotificationClick((categoryId, itemName) => {
-    const target = { games: "Games", "steam-games": "SteamGames", mods: "Mods", fixes: "Fix", files: "Files", movies: "Movies", formatar: "Formatar", "format-links": "Formatar", agents: "AgentsAI", "agents-ai": "AgentsAI", config: "Config", update: "Config" };
-    const nextPage = target[categoryId];
-    if (nextPage) {
-      setPage(nextPage);
+    const target = {
+      games: { page: "Games", subTab: "games" },
+      "steam-games": { page: "Games", subTab: "steam" },
+      mods: { page: "Games", subTab: "mods" },
+      fixes: { page: "Games", subTab: "fixes" },
+      files: { page: "Files" },
+      movies: { page: "Movies" },
+      formatar: { page: "Formatar" },
+      "format-links": { page: "Formatar" },
+      agents: { page: "AgentsAI" },
+      "agents-ai": { page: "AgentsAI" },
+      config: { page: "Config" },
+      update: { page: "Config" }
+    };
+    const nextTarget = target[categoryId];
+    if (nextTarget) {
+      setPage(nextTarget.page);
+      if (nextTarget.subTab) setGamesSubTab(nextTarget.subTab);
       if (itemName) setQuery(itemName);
     }
   }), []);
@@ -29404,6 +29415,21 @@ function App() {
       setPage(next);
       return;
     }
+    if (next === "SteamGames") {
+      setPage("Games");
+      setGamesSubTab("steam");
+      return;
+    }
+    if (next === "Mods") {
+      setPage("Games");
+      setGamesSubTab("mods");
+      return;
+    }
+    if (next === "Fix") {
+      setPage("Games");
+      setGamesSubTab("fixes");
+      return;
+    }
     setPage(next);
   };
   const startCatalogItem = async (item) => {
@@ -29481,10 +29507,10 @@ function App() {
         ] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "library-label", children: "BIBLIOTECA" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Navegação principal", children: navItems.map(({ label, icon: Icon2, title }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `nav-item ${page === label ? "active" : ""}`, onClick: () => navigate(label), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Navegação principal", children: navItems.map(({ label, icon: Icon2, title }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `nav-item ${page === label || label === "Games" && ["SteamGames", "Mods", "Fix"].includes(page) ? "active" : ""}`, onClick: () => navigate(label), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 18, strokeWidth: 1.8 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: title ?? label }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: label === "Formatar" ? getTotalFormatLinks() : label === "AgentsAI" ? "v1.0" : ["Games", "SteamGames", "Movies", "Mods", "Fix", "Files"].includes(label) ? getCategoryCount(catalog.items, label) : "" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: label === "Formatar" ? getTotalFormatLinks() : ["Games", "Movies", "Files"].includes(label) ? getCategoryCount(catalog.items, label) : "" })
       ] }, label)) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-divider" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "library-label", children: "HUB" }),
@@ -29531,7 +29557,20 @@ function App() {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "breadcrumb", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PXGG Hub" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "slash", children: "/" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Downloads" ? "Transferências" : page === "SteamGames" ? "Jogos Steam" : page === "AgentsAI" ? "PXGG Agent" : page })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "strong",
+              {
+                onClick: () => {
+                  if (page === "Games") setGamesSubTab("games");
+                },
+                style: { cursor: page === "Games" ? "pointer" : "default" },
+                children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Downloads" ? "Transferências" : ["Games", "SteamGames", "Mods", "Fix"].includes(page) ? "GAMES" : page === "AgentsAI" ? "PXGG Agent" : page
+              }
+            ),
+            page === "Games" && gamesSubTab !== "games" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "slash", children: "/" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "var(--accent, #a855f7)", fontWeight: 600 }, children: gamesSubTab === "steam" ? "Jogos Steam" : gamesSubTab === "mods" ? "MODs" : "FIXs" })
+            ] })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "top-actions", children: [
@@ -29545,7 +29584,7 @@ function App() {
             " ",
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pill-text", children: "Online" })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.55"} — Para suporte ou pedidos de jogos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.56"} — Para suporte ou pedidos de jogos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) })
         ] })
       ] }),
       page === "Home" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -29565,21 +29604,93 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
               " ",
-              page === "AgentsAI" ? "OFICIAL PXGG STUDIOS" : "BIBLIOTECA PXGG"
+              page === "AgentsAI" ? "OFICIAL PXGG STUDIOS" : page === "Games" ? "BIBLIOTECA PXGG • HUB DE JOGOS" : "BIBLIOTECA PXGG"
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { children: [
-              page === "Config" ? "Preferências" : page === "SteamGames" ? "Jogos Steam" : page === "Formatar" ? "Formatar PC" : page === "AgentsAI" ? "PXGG Agent" : page,
+              page === "Config" ? "Preferências" : page === "Games" ? "GAMES" : page === "SteamGames" ? "Jogos Steam" : page === "Formatar" ? "Formatar PC" : page === "AgentsAI" ? "PXGG Agent" : page,
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "accent-dot", children: "." })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Games" ? "Todos os jogos partilhados pela tua crew." : page === "SteamGames" ? "Lista de jogos para a crew jogar em conjunto." : page === "Movies" ? "Filmes para ver diretamente no PXGG Hub." : page === "Mods" ? "Conteúdo para personalizar os teus jogos." : page === "Fix" ? "Correções e patches para jogar em multiplayer." : page === "Formatar" ? "Links diretos e oficiais para instalar os essenciais depois de formatar o PC." : page === "AgentsAI" ? "O teu agente de código autónomo no desktop. Desenvolve com IA, executa ferramentas nativas e gere projetos com total privacidade." : "Define como o PXGG Hub funciona no teu PC." })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Games" ? gamesSubTab === "games" ? "Todos os jogos partilhados pela tua crew." : gamesSubTab === "steam" ? "Lista de jogos para a crew jogar em conjunto via Steam." : gamesSubTab === "mods" ? "Conteúdo, mods e personalizações para os teus jogos." : "Correções e patches para jogar em multiplayer." : page === "Movies" ? "Filmes para ver diretamente no PXGG Hub." : page === "Files" ? "Ficheiros essenciais para download." : page === "Formatar" ? "Links diretos e oficiais para instalar os essenciais depois de formatar o PC." : page === "AgentsAI" ? "O teu agente de código autónomo no desktop. Desenvolve com IA, executa ferramentas nativas e gere projetos com total privacidade." : "Define como o PXGG Hub funciona no teu PC." })
           ] }),
           ["Games", "SteamGames", "Movies", "Mods", "Fix", "Files", "Formatar", "AgentsAI"].includes(page) && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "search-box", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 16 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: query, onChange: (e) => setQuery(e.target.value), placeholder: `Pesquisar ${page === "Games" || page === "SteamGames" ? "jogos" : page === "Movies" ? "filmes" : page === "Fix" ? "correções" : page === "Files" ? "ficheiros" : page === "Formatar" ? "programas" : page === "AgentsAI" ? "ferramentas e modelos" : "mods"}...` }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "input",
+              {
+                value: query,
+                onChange: (e) => setQuery(e.target.value),
+                placeholder: page === "Games" ? gamesSubTab === "games" ? "Pesquisar jogos..." : gamesSubTab === "steam" ? "Pesquisar jogos Steam..." : gamesSubTab === "mods" ? "Pesquisar mods..." : "Pesquisar correções e fixes..." : page === "Movies" ? "Pesquisar filmes..." : page === "Files" ? "Pesquisar ficheiros..." : page === "Formatar" ? "Pesquisar programas..." : page === "AgentsAI" ? "Pesquisar recursos do PXGG Agent..." : "Pesquisar..."
+              }
+            ),
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
           ] })
         ] }),
-        page === "Formatar" ? /* @__PURE__ */ jsxRuntimeExports.jsx(FormatCatalogView, { catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item), onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "AgentsAI" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item), onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))), onNotice: setNotice }) : page === "SteamGames" ? /* @__PURE__ */ jsxRuntimeExports.jsx(SteamGamesView, { items: catalog.items.filter((item) => item.categoryId === "steam-games"), query, onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "Games" || page === "Movies" || page === "Mods" || page === "Fix" || page === "Files" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        page === "Games" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "games-category-bar", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              className: `games-tab-btn ${gamesSubTab === "games" ? "active" : ""}`,
+              onClick: () => {
+                setGamesSubTab("games");
+                setQuery("");
+              },
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Gamepad2, { size: 16 }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Jogos" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "games-tab-count", children: catalog.items.filter((i) => {
+                  const c = i.categoryId.toLowerCase();
+                  return c === "game" || c === "games";
+                }).length })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              className: `games-tab-btn ${gamesSubTab === "steam" ? "active" : ""}`,
+              onClick: () => {
+                setGamesSubTab("steam");
+                setQuery("");
+              },
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Flame, { size: 16 }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Jogos Steam" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "games-tab-count", children: catalog.items.filter((i) => i.categoryId === "steam-games").length })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              className: `games-tab-btn ${gamesSubTab === "mods" ? "active" : ""}`,
+              onClick: () => {
+                setGamesSubTab("mods");
+                setQuery("");
+              },
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(LayoutGrid, { size: 16 }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "MODs" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "games-tab-count", children: catalog.items.filter((i) => i.categoryId.toLowerCase().startsWith("mod")).length })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              className: `games-tab-btn ${gamesSubTab === "fixes" ? "active" : ""}`,
+              onClick: () => {
+                setGamesSubTab("fixes");
+                setQuery("");
+              },
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Wrench, { size: 16 }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "FIXs" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "games-tab-count", children: catalog.items.filter((i) => i.categoryId.toLowerCase().startsWith("fix")).length })
+              ]
+            }
+          )
+        ] }),
+        page === "Formatar" ? /* @__PURE__ */ jsxRuntimeExports.jsx(FormatCatalogView, { catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item), onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "AgentsAI" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice }) : page === "Games" ? gamesSubTab === "steam" ? /* @__PURE__ */ jsxRuntimeExports.jsx(SteamGamesView, { items: catalog.items.filter((item) => item.categoryId === "steam-games"), query, onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : gamesSubTab === "mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page: "Mods", catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item) }) : gamesSubTab === "fixes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page: "Fix", catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page: "Games", catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: (item) => void startCatalogItem(item) }) : page === "SteamGames" ? /* @__PURE__ */ jsxRuntimeExports.jsx(SteamGamesView, { items: catalog.items.filter((item) => item.categoryId === "steam-games"), query, onOpen: (url) => void window.pxgg.openExternal(url).catch((e) => setNotice(String(e))) }) : page === "Movies" || page === "Mods" || page === "Fix" || page === "Files" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileSettings, { session, account, onSave: saveProfile }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
@@ -29599,6 +29710,36 @@ function App() {
         ] })
       ] })
     ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        className: `pxgg-agent-fab ${page === "AgentsAI" ? "is-active" : ""}`,
+        onClick: () => {
+          if (page === "AgentsAI") {
+            setPage("Home");
+          } else {
+            setPage("AgentsAI");
+          }
+        },
+        "aria-label": "PXGG Agent",
+        title: "PXGG Agent — Inteligência Artificial Nativa no Desktop",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fab-glow-backdrop" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fab-icon-box", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 18, strokeWidth: 2.2 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fab-status-dot" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fab-content", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fab-title-row", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fab-title", children: "PXGG Agent" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fab-badge", children: "IA" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fab-subtitle", children: "MOTOR v4.3" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fab-action-indicator", children: page === "AgentsAI" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 15 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 14, className: "fab-sparkle" }) })
+        ]
+      }
+    ),
     downloads.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "download-dock", onClick: () => setPage("Downloads"), "aria-label": "Abrir transferências", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "dock-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 17 }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "dock-copy", children: [
@@ -29632,17 +29773,17 @@ function App() {
         /* @__PURE__ */ jsxRuntimeExports.jsx(House, { size: 20 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Início" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `mobile-nav-btn ${page === "Games" ? "active" : ""}`, onClick: () => navigate("Games"), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `mobile-nav-btn ${["Games", "SteamGames", "Mods", "Fix"].includes(page) ? "active" : ""}`, onClick: () => navigate("Games"), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Gamepad2, { size: 20 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Jogos" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "GAMES" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `mobile-nav-btn ${page === "Movies" ? "active" : ""}`, onClick: () => navigate("Movies"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 20 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Filmes" })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `mobile-nav-btn ${page === "Files" ? "active" : ""}`, onClick: () => navigate("Files"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(FileArchive, { size: 20 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Ficheiros" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `mobile-nav-btn ${page === "Mods" ? "active" : ""}`, onClick: () => navigate("Mods"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(PackageOpen, { size: 20 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Mods" })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `mobile-nav-btn ${page === "Downloads" ? "active" : ""}`, onClick: () => navigate("Downloads"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 20 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Downloads" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `mobile-nav-btn ${mobileMenuOpen ? "active" : ""}`, onClick: () => setMobileMenuOpen((prev) => !prev), children: [
         mobileMenuOpen ? /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 20 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Menu, { size: 20 }),
@@ -29672,7 +29813,7 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
       /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { children: updating ? "A atualizar o PXGG Hub…" : "A procurar atualizações…" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: state.message ?? "A confirmar que tens a versão mais recente antes de iniciar." }),
       (downloading || state.status === "downloaded") && /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: state.status === "downloaded" ? 100 : state.percent ?? 0 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "startup-update-version", children: "VERSÃO INSTALADA · 0.1.55" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "startup-update-version", children: "VERSÃO INSTALADA · 0.1.56" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady })
   ] });
@@ -29732,7 +29873,7 @@ function HomeDashboard({
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "version-glow-dot" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "BUILD v",
-            appVersion || "0.1.55",
+            appVersion || "0.1.56",
             " PRO"
           ] })
         ] })
@@ -29774,7 +29915,11 @@ function HomeDashboard({
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-label", children: "ACESSO RÁPIDO:" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("Games"), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Gamepad2, { size: 14 }),
-          " Games"
+          " GAMES ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: catalog.items.filter((i) => {
+            const c = i.categoryId.toLowerCase();
+            return c.startsWith("game") || c === "steam-games" || c.startsWith("mod") || c.startsWith("fix");
+          }).length })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("SteamGames"), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Flame, { size: 14 }),
@@ -29788,13 +29933,13 @@ function HomeDashboard({
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("AgentsAI"), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
-          " Agents AI ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: "19" })
+          " PXGG Agent ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: "OFICIAL" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("Formatar"), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(HardDriveDownload, { size: 14 }),
           " Formatar PC ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: "28" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: getTotalFormatLinks() })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("Downloads"), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 14 }),
@@ -29883,13 +30028,13 @@ function HomeDashboard({
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-agents", onClick: () => onNavigate("AgentsAI"), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-agents", children: "19 FERRAMENTAS" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-agents", children: "OFICIAL PXGG" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-agents", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 19 }) })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "Agents AI" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: getTotalAgentLinks() }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "PXGG Agent" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: "v1.0" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "IDEs e modelos free" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Agente IA & Terminal" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
@@ -29978,7 +30123,8 @@ function HomeDashboard({
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${featuredTab === "agents" ? "active" : ""}`, onClick: () => setFeaturedTab("agents"), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
-            " Top Agents AI"
+            " PXGG Agent ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tab-hot-badge", children: "OFICIAL" })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${featuredTab === "format" ? "active" : ""}`, onClick: () => setFeaturedTab("format"), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(HardDriveDownload, { size: 14 }),
@@ -30040,31 +30186,31 @@ function HomeDashboard({
         /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 24 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Nenhum filme carregado ainda." })
       ] }) }),
-      featuredTab === "agents" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-grid", children: [
-        [
-          { name: "Cursor", desc: "IDE com IA integrada para desenvolvimento rápido", url: "https://cursor.com/download" },
-          { name: "Claude Code", desc: "Agente autónomo da Anthropic no terminal", url: "https://claude.com/product/claude-code" },
-          { name: "Ollama", desc: "Corre modelos de IA no teu PC localmente", url: "https://ollama.com/download/windows" },
-          { name: "VS Code", desc: "Editor da Microsoft mais popular com extensões IA", url: "https://update.code.visualstudio.com/latest/win32-x64-user/stable" }
-        ].map((tool) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-item-card tool-card", onClick: () => onOpenUrl(tool.url), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tool-icon-box", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 22 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-meta", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: tool.name }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: tool.desc }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "showcase-action-btn", onClick: (e) => {
-              e.stopPropagation();
-              onOpenUrl(tool.url);
-            }, children: [
-              "Descarregar ",
-              /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 12 })
+      featuredTab === "agents" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-agent-banner", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "agent-banner-glow" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-content", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-badge", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "agent-pulse-dot" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "OFICIAL PXGG STUDIOS • MOTOR OPENCODE v4.3" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "PXGG Agent. O Teu Agente Autónomo no Desktop." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Desenvolve com Inteligência Artificial soberana, executa comandos nativos no PowerShell/Bash e edita código com total privacidade. 2 executáveis disponíveis (Instalador NSIS e Versão Portátil)." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-specs", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "⚡ 100% Local & Privado" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "🛠 Terminal & Ferramentas Integradas" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "📦 Setup.exe & Portable.exe Prontos" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-actions", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button", onClick: () => onNavigate("AgentsAI"), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Rocket, { size: 15 }),
+              " Abrir Portal do PXGG Agent"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button", onClick: () => onNavigate("AgentsAI"), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 15 }),
+              " Ver Opções de Download (.exe)"
             ] })
           ] })
-        ] }, tool.name)),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "showcase-more-card", onClick: () => onNavigate("AgentsAI"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 24 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Ver 19 Ferramentas IA" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "IDEs, Agentes & Modelos Free" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
         ] })
       ] }),
       featuredTab === "format" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-grid", children: [
@@ -30234,7 +30380,7 @@ function AuthFrame({ eyebrow, title, description, foot, appearance, onToggleAppe
         /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 14 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: foot })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.55" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.56" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady })
   ] });
@@ -31327,36 +31473,6 @@ const FORMAT_GROUPS = [
 function getTotalFormatLinks() {
   return FORMAT_GROUPS.reduce((sum, group) => sum + group.tools.length, 0);
 }
-const AGENT_GROUPS = [
-  { title: "IDEs", tools: [
-    { name: "VS Code", description: "Editor mais usado da Microsoft, instalador direto 64-bit", url: "https://update.code.visualstudio.com/latest/win32-x64-user/stable", direct: true },
-    { name: "Cursor", description: "IDE com IA integrada, plano free", url: "https://cursor.com/download" },
-    { name: "Windsurf", description: "IDE com agente Cascade, plano free", url: "https://windsurf.com/download" },
-    { name: "Zed", description: "Editor rápido com IA e colaboração", url: "https://zed.dev/download" },
-    { name: "VSCodium", description: "VS Code open-source sem telemetria", url: "https://vscodium.com/#install" }
-  ] },
-  { title: "Agents de IA", tools: [
-    { name: "GitHub Copilot", description: "Assistente de código no VS Code, plano free", url: "https://github.com/features/copilot" },
-    { name: "Claude Code", description: "Agente de código da Anthropic no terminal", url: "https://claude.com/product/claude-code" },
-    { name: "OpenAI Codex CLI", description: "Agente open-source da OpenAI no terminal", url: "https://github.com/openai/codex" },
-    { name: "Gemini CLI", description: "Agente open-source do Google no terminal", url: "https://github.com/google-gemini/gemini-cli" },
-    { name: "Cline", description: "Agente autónomo open-source no VS Code", url: "https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev" },
-    { name: "Roo Code", description: "Agente no VS Code para escolher o modelo", url: "https://marketplace.visualstudio.com/items?itemName=RooVeterinaryInc.roo-cline" },
-    { name: "Aider", description: "Programação em par com IA no terminal", url: "https://aider.chat/" }
-  ] },
-  { title: "Modelos IA grátis", tools: [
-    { name: "Ollama", description: "Corre modelos de IA no teu PC, instalador direto Windows", url: "https://ollama.com/download/windows", direct: true },
-    { name: "Biblioteca Ollama", description: "Repositório de modelos free: Llama, Qwen, DeepSeek…", url: "https://ollama.com/library" },
-    { name: "LM Studio", description: "App para correr e descarregar modelos free localmente", url: "https://lmstudio.ai/download" },
-    { name: "Hugging Face", description: "Maior repositório de modelos open-source do mundo", url: "https://huggingface.co/models" },
-    { name: "OpenRouter · Free", description: "API gratuita de vários modelos com cota diária", url: "https://openrouter.ai/models?max_price=0" },
-    { name: "GPT4All", description: "Modelos locais e privados no desktop", url: "https://gpt4all.io/index.html" },
-    { name: "Jan", description: "ChatGPT alternativo open-source, offline", url: "https://jan.ai/download" }
-  ] }
-];
-function getTotalAgentLinks() {
-  return AGENT_GROUPS.reduce((sum, group) => sum + group.tools.length, 0);
-}
 function LinksView({ groups, query, onOpen, emptyHint }) {
   const search = query.trim().toLowerCase();
   const filtered = groups.map((group) => ({ ...group, tools: group.tools.filter((tool) => `${tool.name} ${tool.description}`.toLowerCase().includes(search)) })).filter((group) => group.tools.length > 0);
@@ -31399,16 +31515,8 @@ const AGENT_RELEASE_DIR = "D:\\Coisinhas do SIZZE\\Projetos\\PXGG AGENT\\release
 const AGENT_SETUP_PATH = "D:\\Coisinhas do SIZZE\\Projetos\\PXGG AGENT\\release\\PXGG-Agent-Setup.exe";
 const AGENT_PORTABLE_PATH = "D:\\Coisinhas do SIZZE\\Projetos\\PXGG AGENT\\release\\PXGG-Agent-Portable.exe";
 function PXGGAgentView({
-  catalog,
-  query,
-  ratings,
-  onRate,
-  onFeedback,
-  start,
-  onOpen,
   onNotice
 }) {
-  const [showEcosystem, setShowEcosystem] = reactExports.useState(false);
   const [copiedPath, setCopiedPath] = reactExports.useState(null);
   const handleLaunchSetup = async () => {
     try {
@@ -31458,10 +31566,6 @@ function PXGGAgentView({
     onNotice(`Caminho copiado: ${path}`);
     setTimeout(() => setCopiedPath(null), 3e3);
   };
-  const search = query.trim().toLowerCase();
-  const customItems = catalog.items.filter(
-    (item) => item.categoryId.toLowerCase().startsWith("agent") && `${item.name} ${item.description} ${item.tags.join(" ")}`.toLowerCase().includes(search)
-  );
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pxgg-agent-portal", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pxgg-agent-hero", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "agent-hero-glow" }),
@@ -31714,26 +31818,6 @@ function PXGGAgentView({
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Seleciona o modelo favorito no seletor (OpenCode Free, BeaverAI, etc.) e começa a dar instruções ou a pedir correções." })
         ] })
       ] })
-    ] }),
-    customItems.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "format-group", style: { marginTop: 32 }, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "settings-section-heading format-group-heading", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Do catálogo da biblioteca" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
-          customItems.length,
-          " item(ns) adicionado(s) pelo painel"
-        ] })
-      ] }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page: "AgentsAI", catalog, query, ratings, onRate, onFeedback, start })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "agent-ecosystem-section", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ecosystem-toggle-header", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Ferramentas & IDEs Complementares da Comunidade" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "VS Code, Cursor, Ollama e outros softwares recomendados para o teu setup de desenvolvimento." })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", onClick: () => setShowEcosystem(!showEcosystem), children: showEcosystem ? "Ocultar Ferramentas" : `Ver Ferramentas Adicionais (${getTotalAgentLinks()})` })
-      ] }),
-      showEcosystem && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ecosystem-content", children: /* @__PURE__ */ jsxRuntimeExports.jsx(LinksView, { groups: AGENT_GROUPS, query, onOpen, emptyHint: "Pesquisa pelo nome da IDE, agente ou modelo." }) })
     ] })
   ] });
 }
@@ -31769,7 +31853,7 @@ function getCatalogCategoryLabel(categoryId) {
 }
 function getCategoryCount(items, category) {
   if (category === "SteamGames") return items.filter((item) => item.categoryId === "steam-games").length;
-  const matches = category === "Games" ? ["game", "games"] : category === "Movies" ? ["movie", "movies", "film", "films"] : category === "Files" ? ["file", "files"] : category === "Mods" ? ["mod", "mods"] : ["fix", "fixes"];
+  const matches = category === "Games" ? ["game", "games", "steam-games", "mod", "mods", "fix", "fixes"] : category === "Movies" ? ["movie", "movies", "film", "films"] : category === "Files" ? ["file", "files"] : category === "Mods" ? ["mod", "mods"] : ["fix", "fixes"];
   return items.filter((item) => matches.includes(item.categoryId.toLowerCase())).length;
 }
 function Settings({ appVersion, prefs, setPrefs, updateState, onCheckUpdates, onDownloadUpdate }) {
