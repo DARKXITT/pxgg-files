@@ -27985,14 +27985,24 @@ async function rest(table, query, token) {
   return readResponse(response);
 }
 async function getAppAccount(session) {
-  let rows;
-  try {
-    rows = await rest("app_accounts", `select=account_id,auth_user_id,username,role,authorized,display_name,avatar_url&auth_user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`, session.access_token);
-  } catch (error) {
-    const message = String(error).toLowerCase();
-    if (!message.includes("display_name") && !message.includes("avatar_url") && !message.includes("schema cache")) throw error;
-    rows = await rest("app_accounts", `select=account_id,auth_user_id,username,role,authorized&auth_user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`, session.access_token);
+  const base = "account_id,auth_user_id,username,role,authorized";
+  const withProfile = `${base},display_name,avatar_url`;
+  const withAgent = `${withProfile},agent_access`;
+  const filter = `auth_user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`;
+  let rows = null;
+  let lastError;
+  for (const fields of [withAgent, withProfile, base]) {
+    try {
+      rows = await rest("app_accounts", `select=${fields}&${filter}`, session.access_token);
+      break;
+    } catch (error) {
+      lastError = error;
+      const message = String(error).toLowerCase();
+      const missingColumn = message.includes("column") || message.includes("schema cache") || message.includes("does not exist");
+      if (!missingColumn) throw error;
+    }
   }
+  if (!rows) throw lastError;
   if (!rows[0]) throw new Error("O perfil da app não foi encontrado. Aplica a migration PXGG no Supabase e volta a iniciar sessão.");
   return rows[0];
 }
@@ -29117,6 +29127,11 @@ function App() {
     }
     return false;
   });
+  const canUseAgent = Boolean(account && (account.agent_access === true || account.role === "admin"));
+  const visibleCatalog = reactExports.useMemo(() => {
+    if (canUseAgent) return catalog;
+    return { ...catalog, items: catalog.items.filter((item) => !item.categoryId.toLowerCase().startsWith("agent")) };
+  }, [catalog, canUseAgent]);
   reactExports.useEffect(() => {
     const handleResize = () => {
       setIsMobile(!navigator.userAgent.includes("Electron") && window.innerWidth <= 768);
@@ -29310,11 +29325,14 @@ function App() {
       update: { page: "Config" }
     };
     const nextTarget = target[categoryId];
-    if (nextTarget) {
-      setPage(nextTarget.page);
-      if (itemName) setQuery(itemName);
-    }
-  }), []);
+    if (!nextTarget) return;
+    if (nextTarget.page === "AgentsAI" && !canUseAgent) return;
+    setPage(nextTarget.page);
+    if (itemName) setQuery(itemName);
+  }), [canUseAgent]);
+  reactExports.useEffect(() => {
+    if (!canUseAgent && page === "AgentsAI") setPage("Home");
+  }, [canUseAgent, page]);
   reactExports.useEffect(() => {
     if (!session || !account?.authorized || deviceState !== "trusted") {
       setRatings({});
@@ -29592,16 +29610,17 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Themes" ? "Temas" : page === "Downloads" ? "Transferências" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "AgentsAI" ? "PXGG Agent" : page })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "top-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.80"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "top-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.81"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(WindowControls, {})
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-scroll", children: page === "Home" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
         HomeDashboard,
         {
-          catalog,
+          catalog: visibleCatalog,
           downloads,
           account,
           appVersion,
+          canUseAgent,
           onNavigate: setPage,
           onPlayMovie: playMovie
         }
@@ -29632,7 +29651,7 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
           ] })
         ] }),
-        page === "AgentsAI" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPortal, { isAdmin: account.role === "admin", onMessage: setNotice }),
@@ -29651,7 +29670,7 @@ function App() {
         ] })
       ] }) })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "button",
       {
         className: `pxgg-agent-fab ${page === "AgentsAI" ? "is-active" : ""}`,
@@ -29741,7 +29760,7 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
       /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: state.status === "downloaded" ? 100 : state.percent ?? 0 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar…" : `${state.percent ?? 0}%` })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "VERSÃO INSTALADA · 0.1.80" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "VERSÃO INSTALADA · 0.1.81" })
   ] });
 }
 function UpdateProgressOverlay({ state }) {
@@ -29764,10 +29783,12 @@ function HomeDashboard({
   downloads,
   account,
   appVersion,
+  canUseAgent,
   onNavigate,
   onPlayMovie
 }) {
   const [featuredTab, setFeaturedTab] = reactExports.useState("movies");
+  const activeTab = canUseAgent ? featuredTab : "movies";
   const movieItems = catalog.items.filter((item) => {
     const id = item.categoryId.toLowerCase();
     return id === "movie" || id === "movies" || id === "film" || id === "films";
@@ -29795,7 +29816,7 @@ function HomeDashboard({
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "version-glow-dot" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "BUILD v",
-            appVersion || "0.1.80",
+            appVersion || "0.1.81",
             " PRO"
           ] })
         ] })
@@ -29838,7 +29859,7 @@ function HomeDashboard({
           " Filmes ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: movieItems.length || 2 })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("AgentsAI"), children: [
+        canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("AgentsAI"), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
           " PXGG Agent ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: "OFICIAL" })
@@ -29876,7 +29897,7 @@ function HomeDashboard({
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-agents", onClick: () => onNavigate("AgentsAI"), children: [
+      canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-agents", onClick: () => onNavigate("AgentsAI"), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-agents", children: "OFICIAL PXGG" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-agents", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 19 }) })
@@ -29959,20 +29980,20 @@ function HomeDashboard({
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Assiste a filmes e gere os teus mods diretamente no Hub." })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-tabs", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${featuredTab === "movies" ? "active" : ""}`, onClick: () => setFeaturedTab("movies"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${activeTab === "movies" ? "active" : ""}`, onClick: () => setFeaturedTab("movies"), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 14 }),
             " Filmes (",
             movieItems.length,
             ")"
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${featuredTab === "agents" ? "active" : ""}`, onClick: () => setFeaturedTab("agents"), children: [
+          canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${activeTab === "agents" ? "active" : ""}`, onClick: () => setFeaturedTab("agents"), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
             " PXGG Agent ",
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tab-hot-badge", children: "OFICIAL" })
           ] })
         ] })
       ] }),
-      featuredTab === "movies" && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "showcase-grid movies-showcase-grid", children: movieItems.length > 0 ? movieItems.map((movie) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-item-card movie-showcase-card", onClick: () => onPlayMovie(movie), children: [
+      activeTab === "movies" && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "showcase-grid movies-showcase-grid", children: movieItems.length > 0 ? movieItems.map((movie) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-item-card movie-showcase-card", onClick: () => onPlayMovie(movie), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-cover movie-cover", children: [
           movie.image ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: movie.image, alt: movie.name }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 32 }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "movie-play-hover-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 20, fill: "currentColor" }) }),
@@ -29996,7 +30017,7 @@ function HomeDashboard({
         /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 24 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Nenhum filme carregado ainda." })
       ] }) }),
-      featuredTab === "agents" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-agent-banner", children: [
+      canUseAgent && activeTab === "agents" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-agent-banner", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "agent-banner-glow" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-content", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-badge", children: [
@@ -30128,7 +30149,7 @@ function AuthFrame({ eyebrow, title, description, foot, appearance, onToggleAppe
           /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 14 }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: foot })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.80" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.81" })
       ] }) })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady }),
