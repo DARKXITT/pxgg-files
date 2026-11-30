@@ -29501,11 +29501,6 @@ function App() {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-far" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-mid" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-near" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-drift-a" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-drift-b" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-drift-c" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-flake-a" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-flake-b" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-garland" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-lights" })
     ] }),
@@ -29597,7 +29592,7 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Themes" ? "Temas" : page === "Downloads" ? "Transferências" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "AgentsAI" ? "PXGG Agent" : page })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "top-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.79"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "top-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.80"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(WindowControls, {})
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-scroll", children: page === "Home" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -29746,7 +29741,7 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
       /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: state.status === "downloaded" ? 100 : state.percent ?? 0 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar…" : `${state.percent ?? 0}%` })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "VERSÃO INSTALADA · 0.1.79" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "VERSÃO INSTALADA · 0.1.80" })
   ] });
 }
 function UpdateProgressOverlay({ state }) {
@@ -29800,7 +29795,7 @@ function HomeDashboard({
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "version-glow-dot" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "BUILD v",
-            appVersion || "0.1.79",
+            appVersion || "0.1.80",
             " PRO"
           ] })
         ] })
@@ -30133,7 +30128,7 @@ function AuthFrame({ eyebrow, title, description, foot, appearance, onToggleAppe
           /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 14 }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: foot })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.79" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.80" })
       ] }) })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady }),

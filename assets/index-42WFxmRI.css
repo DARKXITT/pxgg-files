@@ -4514,145 +4514,48 @@ html[data-theme="christmas"] .xmas-decor {
 
 html[data-theme="christmas"] .xmas-snow-layer {
   position: absolute;
-  inset: -260px;
+  inset: -200px;
   background-repeat: repeat;
   will-change: transform;
 }
 
 html[data-theme="christmas"] .snow-far {
   background-image:
-    radial-gradient(circle at 24px 30px, rgba(255, 255, 255, .9) 0 1.7px, transparent 2.4px),
-    radial-gradient(circle at 96px 118px, rgba(255, 255, 255, .7) 0 1.3px, transparent 2px),
-    radial-gradient(circle at 146px 62px, rgba(255, 255, 255, .6) 0 1.1px, transparent 1.8px),
-    radial-gradient(circle at 54px 164px, rgba(255, 255, 255, .55) 0 1.2px, transparent 1.9px),
-    radial-gradient(circle at 178px 148px, rgba(255, 255, 255, .5) 0 1px, transparent 1.7px);
-  background-size: 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px;
-  opacity: .62;
-  animation: pxggXmasSnowFar 32s linear infinite;
+    radial-gradient(circle at 40px 48px, rgba(255, 255, 255, .72) 0 1.4px, transparent 2.1px),
+    radial-gradient(circle at 170px 140px, rgba(255, 255, 255, .5) 0 1.1px, transparent 1.8px);
+  background-size: 240px 240px, 240px 240px;
+  opacity: .34;
+  animation: pxggXmasSnowFar 42s linear infinite;
 }
 
 html[data-theme="christmas"] .snow-mid {
   background-image:
-    radial-gradient(circle at 38px 52px, rgba(255, 255, 255, .98) 0 2.1px, transparent 2.9px),
-    radial-gradient(circle at 92px 18px, rgba(255, 255, 255, .8) 0 1.5px, transparent 2.2px),
-    radial-gradient(circle at 112px 104px, rgba(255, 255, 255, .72) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 22px 128px, rgba(255, 255, 255, .66) 0 1.6px, transparent 2.3px),
-    radial-gradient(circle at 134px 62px, rgba(255, 255, 255, .6) 0 1.2px, transparent 1.9px);
-  background-size: 150px 150px, 150px 150px, 150px 150px, 150px 150px, 150px 150px;
-  opacity: .68;
-  animation: pxggXmasSnowMid 22s linear infinite;
+    radial-gradient(circle at 58px 74px, rgba(255, 255, 255, .82) 0 1.7px, transparent 2.5px),
+    radial-gradient(circle at 156px 32px, rgba(255, 255, 255, .6) 0 1.2px, transparent 1.9px);
+  background-size: 220px 220px, 220px 220px;
+  opacity: .38;
+  animation: pxggXmasSnowMid 30s linear infinite;
 }
 
 html[data-theme="christmas"] .snow-near {
   background-image:
-    radial-gradient(circle at 20px 64px, rgba(255, 255, 255, 1) 0 2.8px, transparent 3.8px),
-    radial-gradient(circle at 66px 22px, rgba(255, 255, 255, .9) 0 2.1px, transparent 3px),
-    radial-gradient(circle at 84px 86px, rgba(255, 255, 255, .8) 0 1.8px, transparent 2.6px),
-    radial-gradient(circle at 34px 100px, rgba(255, 255, 255, .7) 0 1.6px, transparent 2.4px),
-    radial-gradient(circle at 100px 42px, rgba(255, 255, 255, .72) 0 1.4px, transparent 2.1px);
-  background-size: 110px 110px, 110px 110px, 110px 110px, 110px 110px, 110px 110px;
-  opacity: .62;
-  animation: pxggXmasSnowNear 14s linear infinite;
-}
-
-html[data-theme="christmas"] .snow-drift-a {
-  background-image:
-    radial-gradient(circle at 18px 42px, rgba(255, 255, 255, .8) 0 1.6px, transparent 2.3px),
-    radial-gradient(circle at 88px 128px, rgba(255, 255, 255, .65) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 142px 70px, rgba(255, 255, 255, .6) 0 1.2px, transparent 1.9px),
-    radial-gradient(circle at 56px 154px, rgba(255, 255, 255, .55) 0 1.1px, transparent 1.8px);
-  background-size: 170px 170px, 170px 170px, 170px 170px, 170px 170px;
-  opacity: .42;
-  animation: pxggXmasSnowDriftA 27s linear infinite;
-}
-
-html[data-theme="christmas"] .snow-drift-b {
-  background-image:
-    radial-gradient(circle at 30px 86px, rgba(255, 255, 255, .85) 0 1.8px, transparent 2.6px),
-    radial-gradient(circle at 108px 24px, rgba(255, 255, 255, .7) 0 1.4px, transparent 2.1px),
-    radial-gradient(circle at 74px 122px, rgba(255, 255, 255, .6) 0 1.2px, transparent 1.9px);
-  background-size: 140px 140px, 140px 140px, 140px 140px;
-  opacity: .48;
-  animation: pxggXmasSnowDriftB 19s linear infinite;
-}
-
-html[data-theme="christmas"] .snow-drift-c {
-  background-image:
-    radial-gradient(circle at 16px 28px, rgba(255, 255, 255, .95) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 58px 74px, rgba(255, 255, 255, .75) 0 1.1px, transparent 1.7px),
-    radial-gradient(circle at 88px 20px, rgba(255, 255, 255, .65) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 30px 90px, rgba(255, 255, 255, .6) 0 1.2px, transparent 1.8px);
-  background-size: 95px 95px, 95px 95px, 95px 95px, 95px 95px;
-  opacity: .55;
-  animation: pxggXmasSnowDriftC 12s linear infinite;
+    radial-gradient(circle at 74px 92px, rgba(255, 255, 255, .9) 0 2.1px, transparent 3px);
+  background-size: 260px 260px;
+  opacity: .34;
+  animation: pxggXmasSnowNear 22s linear infinite;
 }
 
 @keyframes pxggXmasSnowFar {
-  from { transform: translate3d(-200px, -200px, 0); }
+  from { transform: translate3d(-120px, -120px, 0); }
   to { transform: translate3d(0, 0, 0); }
 }
 @keyframes pxggXmasSnowMid {
-  from { transform: translate3d(150px, -150px, 0); }
+  from { transform: translate3d(110px, -110px, 0); }
   to { transform: translate3d(0, 0, 0); }
 }
 @keyframes pxggXmasSnowNear {
-  from { transform: translate3d(-110px, -110px, 0); }
+  from { transform: translate3d(-90px, -90px, 0); }
   to { transform: translate3d(0, 0, 0); }
-}
-@keyframes pxggXmasSnowDriftA {
-  from { transform: translate3d(-170px, -170px, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-@keyframes pxggXmasSnowDriftB {
-  from { transform: translate3d(140px, -140px, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-@keyframes pxggXmasSnowDriftC {
-  from { transform: translate3d(-95px, -95px, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-html[data-theme="christmas"] .snow-flake-a {
-  animation: pxggXmasFlakeA 26s ease-in-out infinite alternate;
-}
-
-html[data-theme="christmas"] .snow-flake-b {
-  animation: pxggXmasFlakeB 19s ease-in-out infinite alternate;
-}
-
-html[data-theme="christmas"] .snow-flake-a::before,
-html[data-theme="christmas"] .snow-flake-b::before {
-  position: absolute;
-  white-space: pre;
-  pointer-events: none;
-  text-shadow: 0 0 9px rgba(255, 255, 255, .4);
-}
-
-html[data-theme="christmas"] .snow-flake-a::before {
-  content: '❄ ✳ ❄ ✻ ❄ ✳ ❄ ❄ ✻ ❄ ✳ ❄ ✻';
-  top: -140px;
-  left: -120px;
-  color: rgba(255, 255, 255, .55);
-  font-size: 13px;
-  letter-spacing: 62px;
-}
-
-html[data-theme="christmas"] .snow-flake-b::before {
-  content: '✻ ❄ ✳ ❄ ✻ ❄ ❄ ✳ ❄ ✻ ❄';
-  top: -70px;
-  left: -160px;
-  color: rgba(255, 255, 255, .38);
-  font-size: 10px;
-  letter-spacing: 86px;
-}
-
-@keyframes pxggXmasFlakeA {
-  from { transform: translate3d(-80px, -120px, 0); }
-  to { transform: translate3d(140px, 170px, 0); }
-}
-@keyframes pxggXmasFlakeB {
-  from { transform: translate3d(120px, -140px, 0); }
-  to { transform: translate3d(-130px, 160px, 0); }
 }
 
 html[data-theme="christmas"] .xmas-garland {
@@ -5115,9 +5018,7 @@ html[data-theme="christmas"][data-appearance="light"] .login-card {
   border-color: rgba(168, 135, 46, .5) !important;
   box-shadow: 0 20px 60px rgba(76, 55, 30, .14), inset 0 1px rgba(255, 255, 255, .9) !important;
 }
-html[data-theme="christmas"][data-appearance="light"] .xmas-snow-layer { filter: sepia(.4) hue-rotate(150deg) saturate(.7) brightness(.9); }
-html[data-theme="christmas"][data-appearance="light"] .snow-flake-a::before { color: rgba(88, 118, 140, .5) !important; }
-html[data-theme="christmas"][data-appearance="light"] .snow-flake-b::before { color: rgba(88, 118, 140, .36) !important; }
+html[data-theme="christmas"][data-appearance="light"] .xmas-snow-layer { filter: sepia(.4) hue-rotate(150deg) saturate(.7) brightness(.9); opacity: .24 !important; }
 html[data-theme="christmas"][data-appearance="light"] .ambient-background::before { filter: sepia(.4) hue-rotate(150deg) saturate(.7) brightness(.9); }
 html[data-theme="christmas"][data-appearance="light"] .ambient-orb.orb-1 { background: radial-gradient(circle, rgba(15, 107, 69, .2) 0%, rgba(15, 107, 69, .07) 60%, transparent 80%) !important; }
 html[data-theme="christmas"][data-appearance="light"] .ambient-orb.orb-2 { background: radial-gradient(circle, rgba(198, 40, 51, .18) 0%, rgba(198, 40, 51, .06) 60%, transparent 80%) !important; }
