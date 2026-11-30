@@ -27857,7 +27857,7 @@ function subscribeToCatalogChanges(session, onChange) {
     realtime: { params: { eventsPerSecond: 10 } }
   });
   client2.realtime.setAuth(session.access_token);
-  const catalogTables = ["games", "mods", "download_links", "movies"];
+  const catalogTables = ["mods", "download_links", "movies"];
   let channel = client2.channel(`pxgg-catalog-${session.user.id}`);
   for (const table of catalogTables) {
     channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, () => onChange(table));
@@ -28122,7 +28122,7 @@ async function getModRows(session) {
     const message = String(error).toLowerCase();
     if (!message.includes("column") && !message.includes("schema cache") && !message.includes("does not exist")) ;
   }
-  const base = "id,game_id,name,description,version,author,created_at";
+  const base = "id,name,description,version,author,created_at";
   let lastError;
   for (const fields of [
     `${base},download_url,category,image_url,cover_url,type,file_url`,
@@ -28147,32 +28147,27 @@ async function getModRows(session) {
   throw lastError;
 }
 async function getCatalog(session) {
-  const [games, mods, links, movies] = await Promise.all([
-    rest("games", "select=id,name,cover_url,created_at&order=name.asc", session.access_token),
+  const [mods, links, movies] = await Promise.all([
     getModRows(session),
-    rest("download_links", "select=id,mod_id,game_id,url,label,file_size,platform,created_at&order=created_at.asc", session.access_token),
+    rest("download_links", "select=id,mod_id,url,label,file_size,platform,created_at&order=created_at.asc", session.access_token),
     rest("movies", "select=id,title,description,poster_url,video_url,storage_path,genre,duration_minutes,created_at&order=title.asc", session.access_token).catch((error) => {
       const message = String(error).toLowerCase();
       if (message.includes("movies") && (message.includes("does not exist") || message.includes("schema cache") || message.includes("pgrst205") || message.includes("404"))) return [];
       throw error;
     })
   ]);
-  const gameNames = new Map(games.map((game) => [game.id, game.name]));
-  const gameCovers = new Map(games.map((game) => [game.id, game.cover_url]));
   const linksByMod = /* @__PURE__ */ new Map();
   for (const link of links) {
     if (link.mod_id) linksByMod.set(link.mod_id, [...linksByMod.get(link.mod_id) ?? [], link]);
   }
   const modItems = mods.map((mod) => {
     const modLinks = linksByMod.get(mod.id) ?? [];
-    const relatedGame = gameNames.get(mod.game_id);
-    const relatedCover = gameCovers.get(mod.game_id);
     const directUrl = (mod.download_url ?? mod.file_url)?.trim();
     const sources = [
       ...directUrl ? [{ type: sourceTypeFor(directUrl), url: directUrl, label: "Download do mod" }] : [],
       ...modLinks.filter((link) => link.url !== directUrl).map((link) => ({ type: sourceTypeFor(link.url), url: link.url, label: [link.label, link.platform].filter(Boolean).join(" · ") || void 0 }))
     ];
-    const image = (mod.cover_url || mod.image_url || relatedCover || "").trim() || void 0;
+    const image = (mod.cover_url || mod.image_url || "").trim() || void 0;
     return {
       id: mod.id,
       categoryId: "mods",
@@ -28180,7 +28175,7 @@ async function getCatalog(session) {
       description: mod.description ?? "",
       version: mod.version || "1.0",
       image,
-      tags: [relatedGame, mod.author].filter((tag) => Boolean(tag)),
+      tags: [mod.author].filter((tag) => Boolean(tag)),
       sizeBytes: modLinks.map((link) => parseSize(link.file_size)).find((size) => size !== void 0),
       sources,
       install: installFor(directUrl || modLinks[0]?.url)
@@ -28197,7 +28192,7 @@ async function getCatalog(session) {
     sources: [],
     media: { playbackUrl: movie.video_url || void 0, storagePath: movie.storage_path || void 0, durationMinutes: movie.duration_minutes ?? void 0 }
   }));
-  const timestamps = [...games, ...mods, ...links, ...movies].map((row) => row.created_at).filter(Boolean).sort();
+  const timestamps = [...mods, ...links, ...movies].map((row) => row.created_at).filter(Boolean).sort();
   return { schemaVersion: 1, updatedAt: timestamps.at(-1) ?? (/* @__PURE__ */ new Date()).toISOString(), categories: [{ id: "mods", name: "Mods", icon: "puzzle", order: 1 }, { id: "movies", name: "Filmes", icon: "clapperboard", order: 2 }], items: [...modItems, ...movieItems] };
 }
 /**
@@ -29115,6 +29110,7 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = reactExports.useState(false);
   const [profileOpen, setProfileOpen] = reactExports.useState(false);
   const [pendingFriendCount, setPendingFriendCount] = reactExports.useState(0);
+  const [sidebarFriends, setSidebarFriends] = reactExports.useState([]);
   const [isMobile, setIsMobile] = reactExports.useState(() => {
     if (typeof window !== "undefined") {
       return !navigator.userAgent.includes("Electron") && window.innerWidth <= 768;
@@ -29181,6 +29177,21 @@ function App() {
       if (debounce) window.clearTimeout(debounce);
     };
   }, [session?.access_token, account?.authorized, deviceState]);
+  reactExports.useEffect(() => {
+    if (!session || !account) {
+      setSidebarFriends([]);
+      return;
+    }
+    let alive = true;
+    void listCommunityProfiles(session).then((people) => {
+      if (alive) setSidebarFriends(people.filter((person) => person.friendship_status === "friend"));
+    }).catch(() => {
+      if (alive) setSidebarFriends([]);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [session, account?.account_id]);
   reactExports.useEffect(() => {
     if (!session) {
       setAuthChecking(false);
@@ -29522,6 +29533,23 @@ function App() {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Comunidade" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: pendingFriendCount || "" })
       ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-friends", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-friends-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "AMIGOS" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: sidebarFriends.length })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-friends-list", children: sidebarFriends.length ? sidebarFriends.slice(0, 5).map((friend) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sidebar-friend", onClick: () => navigate("Community"), title: `Ver ${friend.display_name || friend.username} na comunidade`, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sidebar-friend-avatar", children: friend.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: friend.avatar_url, alt: "" }) : (friend.display_name || friend.username).slice(0, 1).toUpperCase() }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sidebar-friend-copy", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: friend.display_name || friend.username }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              "@",
+              friend.username
+            ] })
+          ] })
+        ] }, friend.auth_user_id)) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "sidebar-friends-empty", children: "Ainda não tens amigos." }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sidebar-friends-link", onClick: () => navigate("Community"), children: "Ver comunidade" })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-spacer" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quick-orb-row", "aria-label": "Atalhos do Hub", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `quick-orb ${page === "Config" ? "active" : ""}`, onClick: () => navigate("Config"), title: "Definições", "aria-label": "Definições", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "⚙️" }) }),
@@ -29569,7 +29597,7 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Themes" ? "Temas" : page === "Downloads" ? "Transferências" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "AgentsAI" ? "PXGG Agent" : page })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "top-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.78"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "top-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.79"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(WindowControls, {})
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-scroll", children: page === "Home" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -29609,7 +29637,7 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
           ] })
         ] }),
-        page === "AgentsAI" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        page === "AgentsAI" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPortal, { isAdmin: account.role === "admin", onMessage: setNotice }),
@@ -29617,7 +29645,7 @@ function App() {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "PXGG STUDIOS ",
             /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: "·" }),
-            " FEITO PARA JOGAR EM CONJUNTO"
+            " FEITO PARA PARTILHAR EM CONJUNTO"
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Command, { size: 12 }),
@@ -29718,7 +29746,7 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
       /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: state.status === "downloaded" ? 100 : state.percent ?? 0 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar…" : `${state.percent ?? 0}%` })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "VERSÃO INSTALADA · 0.1.78" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "VERSÃO INSTALADA · 0.1.79" })
   ] });
 }
 function UpdateProgressOverlay({ state }) {
@@ -29772,7 +29800,7 @@ function HomeDashboard({
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "version-glow-dot" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "BUILD v",
-            appVersion || "0.1.78",
+            appVersion || "0.1.79",
             " PRO"
           ] })
         ] })
@@ -30005,7 +30033,7 @@ function HomeDashboard({
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
         "PXGG STUDIOS ",
         /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: "·" }),
-        " FEITO PARA JOGAR EM CONJUNTO"
+        " FEITO PARA PARTILHAR EM CONJUNTO"
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Command, { size: 12 }),
@@ -30105,7 +30133,7 @@ function AuthFrame({ eyebrow, title, description, foot, appearance, onToggleAppe
           /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 14 }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: foot })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.78" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-version", children: "PXGG HUB · 0.1.79" })
       ] }) })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady }),
@@ -30908,7 +30936,7 @@ function CatalogFeedbackDialog({ item, session, account, summary, onClose, onCom
     error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-error", role: "alert", children: error })
   ] }) }), document.body);
 }
-function CommunityView({ session, account, query, onNotice, onPendingChange }) {
+function CommunityView({ session, account, query, onNotice, onPendingChange, onFriendsChange }) {
   const [profiles, setProfiles] = reactExports.useState([]);
   const [requests, setRequests] = reactExports.useState([]);
   const [tab, setTab] = reactExports.useState("all");
@@ -30923,13 +30951,15 @@ function CommunityView({ session, account, query, onNotice, onPendingChange }) {
       setProfiles(people);
       setRequests(pending);
       onPendingChange(pending.filter((request) => request.direction === "incoming").length);
+      onFriendsChange(people.filter((person) => person.friendship_status === "friend"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       onPendingChange(0);
+      onFriendsChange([]);
     } finally {
       setLoading(false);
     }
-  }, [session, onPendingChange]);
+  }, [session, onPendingChange, onFriendsChange]);
   reactExports.useEffect(() => {
     void load();
   }, [load]);
@@ -31405,17 +31435,17 @@ function DownloadsPage({ downloads, onClearHistory }) {
     ] })
   ] }, d.id);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "downloads-page", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "steam-download-feature", children: [
-      current?.image && /* @__PURE__ */ jsxRuntimeExports.jsx("img", { className: "steam-download-cover", src: current.image, alt: "" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "steam-download-shade" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "steam-download-feature-copy", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "download-feature", children: [
+      current?.image && /* @__PURE__ */ jsxRuntimeExports.jsx("img", { className: "download-feature-cover", src: current.image, alt: "" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "download-feature-shade" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-feature-copy", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 13 }),
           " PXGG DOWNLOAD MANAGER"
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: current?.name ?? "A tua biblioteca de downloads" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: current ? current.status === "paused" ? "Transferência em pausa. Retoma quando quiseres." : "A transferir agora. Podes continuar a navegar." : "As transferências concluídas e recentes aparecem aqui." }),
-        current && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "steam-feature-meter", children: [
+        current && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-feature-meter", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "A descarregar dados" }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
@@ -31426,7 +31456,7 @@ function DownloadsPage({ downloads, onClearHistory }) {
           /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: current.percent })
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "steam-feature-stats", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-feature-stats", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "REDE" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: current?.status === "downloading" ? `${formatBytes(current.speed)}/s` : "—" })
@@ -31496,7 +31526,7 @@ function DownloadsPage({ downloads, onClearHistory }) {
     downloads.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "empty-state download-empty-state", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "empty-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 25 }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Ainda não há transferências." }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Escolhe um jogo ou mod e carrega em Descarregar." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Escolhe um item e carrega em Descarregar." })
     ] })
   ] });
 }
