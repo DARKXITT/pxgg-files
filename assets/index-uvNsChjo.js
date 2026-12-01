@@ -31209,11 +31209,19 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     try {
       const url = await uploadProfileAvatar(session, file);
       setAvatar(url);
+      if (name.trim().length >= 2) await onSave(name.trim(), url);
+      closeCrop();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
+  }
+  function closeCrop() {
+    setCropSource((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
   }
   function changeBanner(value) {
     setBanner(value);
@@ -31316,10 +31324,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
         ] })
       ] })
     ] }),
-    cropSource && /* @__PURE__ */ jsxRuntimeExports.jsx(AvatarCropDialog, { source: cropSource, busy, onCancel: () => {
-      URL.revokeObjectURL(cropSource);
-      setCropSource(null);
-    }, onConfirm: confirmCrop })
+    cropSource && /* @__PURE__ */ jsxRuntimeExports.jsx(AvatarCropDialog, { source: cropSource, busy, onCancel: closeCrop, onConfirm: confirmCrop })
   ] }), document.body);
 }
 function AvatarCropDialog({ source, busy, onCancel, onConfirm }) {
