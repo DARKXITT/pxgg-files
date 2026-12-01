@@ -6954,3 +6954,20 @@ body { font-feature-settings: 'ss01' 1, 'cv01' 1; text-rendering: optimizeLegibi
 .public-profile-dialog[style*="--profile-accent"] .public-profile-role-pill{
   color: var(--profile-accent);
 }
+
+/* ===== PRO · Painel lateral ===== */
+.profile-dialog-layout{ display:grid; grid-template-columns: 1fr; gap:16px; }
+@media (min-width: 900px){
+  .profile-dialog-layout{ grid-template-columns: 1fr 320px; }
+}
+.profile-pro-panel{
+  padding:16px; border-radius:14px;
+  background: linear-gradient(160deg, rgba(28,26,44,.9), rgba(16,15,26,.92));
+  border: 1px solid rgba(148,163,184,.14); display:grid; gap:12px;
+}
+.profile-pro-panel .profile-field select{
+  padding:10px 12px; border-radius:10px; background:rgba(12,11,20,.85);
+  border:1px solid rgba(148,163,184,.18); color:#e7e5ee;
+}
+.public-profile-dialog{ background: var(--profile-bg, #1a1728); font-family: var(--profile-font, inherit); }
+.public-profile-dialog .public-profile-name{ font-family: var(--profile-font, inherit); }
