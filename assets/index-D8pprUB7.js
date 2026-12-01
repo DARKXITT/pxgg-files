@@ -28552,17 +28552,6 @@ const Download = createLucideIcon("Download", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const ExternalLink = createLucideIcon("ExternalLink", [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-]);
-/**
- * @license lucide-react v0.468.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
 const EyeOff = createLucideIcon("EyeOff", [
   [
     "path",
@@ -29774,7 +29763,7 @@ function App() {
         page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
-        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPortal, { session, account, isAdmin: account.role === "admin", onMessage: setNotice }),
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPortal, { session, account, isAdmin: account.account_id === 1 && account.role === "admin", onMessage: setNotice }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "page-footer", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "PXGG STUDIOS ",
@@ -30626,7 +30615,6 @@ function AdminMembers({ session, account, onMessage }) {
   ] });
 }
 function AdminPortal({ session, account, isAdmin, onMessage }) {
-  const openModHub = () => void window.pxgg.openExternal("https://mod-sharing-app-back-u3ur.bolt.host/").catch((e) => onMessage(String(e)));
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "admin-page", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "admin-console-hero", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-console-mesh", "aria-hidden": "true" }),
@@ -30682,36 +30670,26 @@ function AdminPortal({ session, account, isAdmin, onMessage }) {
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-workspace", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "admin-primary", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-primary-top", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-primary-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Wrench, { size: 24 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-primary-label", children: "FERRAMENTA PRINCIPAL" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-primary-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 24 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-primary-label", children: "SEGURANÇA" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Gestão ModHub" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Abre o painel de administração do catálogo. Gerir mods, filmes e links num só sítio. As alterações aparecem no Hub depois da sincronização." }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Administração local" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Toda a gestão (membros, cargos, PRO) acontece dentro do Hub. O acesso está restrito à conta raiz (ID 1) e validado no servidor — não existe atalho externo a burlar." }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-primary-meta", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Boxes, { size: 14 }),
-            " Catálogo"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Workflow, { size: 14 }),
-            " Sincronização"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(LockKeyhole, { size: 14 }),
-            " Acesso restrito"
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-primary-foot", children: [
-          isAdmin && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button admin-launch", onClick: openModHub, children: [
-            "Abrir painel ModHub ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 15 })
+            " Conta raiz (ID 1)"
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "admin-launch-note", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14 }),
-            " ",
-            isAdmin ? "Sessão administrativa ativa" : "Sem permissão para abrir"
+            " RPC validada no servidor"
           ] })
         ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-primary-foot", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "admin-launch-note", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14 }),
+          " ",
+          isAdmin ? "Sessão administrativa ativa" : "Sem permissão para abrir"
+        ] }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-primary-aura", "aria-hidden": "true" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "admin-flow", children: [
