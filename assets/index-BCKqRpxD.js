@@ -31935,7 +31935,7 @@ function BannerCropDialog({ source, busy, onCancel, onConfirm }) {
   }
   return reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "avatar-crop-backdrop", role: "dialog", "aria-modal": "true", onMouseDown: (e) => {
     if (e.target === e.currentTarget && !busy) onCancel();
-  }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "avatar-crop-dialog", children: [
+  }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "avatar-crop-dialog", style: { width: "min(620px,100%)", maxHeight: "92vh", overflow: "auto" }, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Recortar banner (3:1)" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: onCancel, disabled: busy, "aria-label": "Fechar", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) })
