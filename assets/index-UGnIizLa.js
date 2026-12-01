@@ -29718,7 +29718,6 @@ function App() {
       setPlayingMovie(null);
       void window.pxgg.exitMovieFullscreen();
     } }),
-    startupReady && ["downloading", "downloaded"].includes(updateState.status) && /* @__PURE__ */ jsxRuntimeExports.jsx(UpdateProgressOverlay, { state: updateState }),
     feedbackItem && session && /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogFeedbackDialog, { item: feedbackItem, session, account, onClose: () => setFeedbackItem(null), onComment: (body) => postCatalogComment(feedbackItem, body), onRate: (reaction) => rateCatalogItem(feedbackItem, reaction), summary: ratings[`${feedbackItem.categoryId}:${feedbackItem.id}`] ?? { positive: 0, negative: 0, myReaction: null } }),
     profileOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileDialog, { session, account, onClose: () => setProfileOpen(false), onSave: saveProfile }),
     movieLoading && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "movie-loading", role: "status", children: [
@@ -29756,28 +29755,13 @@ function BrandSymbol() {
 function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearanceReady }) {
   const downloading = state.status === "downloading";
   const updating = state.status === "available" || downloading || state.status === "downloaded";
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(AuthFrame, { eyebrow: "PXGG HUB · ATUALIZAÇÃO", title: updating ? "A atualizar o PXGG Hub…" : "A procurar atualizações…", description: state.message ?? "A confirmar que tens a versão mais recente antes de iniciar.", foot: "O Hub reinicia automaticamente assim que a atualização estiver pronta.", appearance, onToggleAppearance, appearanceReady, children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(AuthFrame, { eyebrow: "PXGG HUB · ATUALIZAÇÃO", title: updating ? "A atualizar o PXGG Hub…" : "A procurar atualizações…", description: state.message ?? "A confirmar que tens a versão mais recente antes de iniciar.", foot: "A atualização decorre numa janela pequena do PXGG Hub e o app reabre sozinha no fim.", appearance, onToggleAppearance, appearanceReady, children: [
     (downloading || state.status === "downloaded") && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-update-progress", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: state.status === "downloaded" ? 100 : state.percent ?? 0 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar…" : `${state.percent ?? 0}%` })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar…" : `${Math.floor(state.percent ?? 0)}%` })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "VERSÃO INSTALADA · 0.1.81" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "PXGG HUB · ATUALIZAÇÃO AUTOMÁTICA" })
   ] });
-}
-function UpdateProgressOverlay({ state }) {
-  const installing = state.status === "downloaded";
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "update-progress-backdrop", role: "status", "aria-live": "polite", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "update-progress-card", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "update-progress-mark", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 19 }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eyebrow", children: "PXGG HUB · ATUALIZAÇÃO" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: installing ? "A instalar a atualização" : "A descarregar a atualização" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: installing ? "Os ficheiros foram descarregados. O Hub vai reiniciar automaticamente após a instalação." : "Estamos a preparar a versão mais recente. Podes acompanhar o progresso aqui." }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "update-progress-meta", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: installing ? "A instalar em segundo plano…" : `Versão ${state.version ?? "mais recente"}` }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: installing ? "" : `${Math.floor(state.percent ?? 0)}%` })
-    ] }),
-    installing ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "update-indeterminate", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: state.percent ?? 0 }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Pode demorar alguns momentos. Mantém o computador ligado." })
-  ] }) });
 }
 function HomeDashboard({
   catalog,
@@ -31979,16 +31963,12 @@ function Settings({ appVersion, prefs, setPrefs, updateState, onCheckUpdates, on
               "Atualizações do PXGG Hub · v",
               appVersion || "…"
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { role: "status", children: [
-              updateState.message ?? (updateState.status === "available" ? `Versão ${updateState.version} disponível.` : "Mantém a aplicação na versão mais recente."),
-              updateState.status === "downloading" && typeof updateState.percent === "number" ? ` ${Math.floor(updateState.percent)}%` : ""
-            ] }),
-            updateState.status === "downloading" && /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: updateState.percent ?? 0 })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "status", children: updateState.status === "downloading" ? "A transferir a atualização na janela do PXGG Hub." : updateState.status === "downloaded" ? "A instalar a atualização e a reiniciar o Hub." : updateState.message ?? (updateState.status === "available" ? `Versão ${updateState.version} disponível.` : "Mantém a aplicação na versão mais recente.") })
           ] }),
-          updateState.status === "downloaded" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", disabled: true, children: "A instalar em segundo plano…" }) : updateState.status === "available" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button", onClick: onDownloadUpdate, children: [
-            "Descarregar ",
+          updateState.status === "downloaded" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", disabled: true, children: "A instalar…" }) : updateState.status === "downloading" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", disabled: true, children: "A transferir…" }) : updateState.status === "available" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button", onClick: onDownloadUpdate, children: [
+            "Atualizar para ",
             updateState.version
-          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", onClick: onCheckUpdates, disabled: ["unconfigured", "checking", "downloading"].includes(updateState.status), children: updateState.status === "checking" ? "A verificar…" : updateState.status === "downloading" ? "A descarregar…" : "Verificar atualizações" })
+          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", onClick: onCheckUpdates, disabled: ["unconfigured", "checking"].includes(updateState.status), children: updateState.status === "checking" ? "A verificar…" : "Verificar atualizações" })
         ] })
       ] })
     ] }),
