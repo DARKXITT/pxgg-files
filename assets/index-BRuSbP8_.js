@@ -31472,7 +31472,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     }
   })());
   const [accent, setAccent] = reactExports.useState(() => account.profile_accent || "#a855f7");
-  const [profileBg, setProfileBg] = reactExports.useState(() => account.profile_bg || "#1a1728,#0f0e1a");
+  const [profileBg, setProfileBg] = reactExports.useState(() => account.profile_bg || "#2b2d31,#1e1f22");
   const [bgLayers, setBgLayers] = reactExports.useState(() => (account.profile_bg || "").includes(",") ? 2 : 1);
   const [profileFont, setProfileFont] = reactExports.useState(() => account.profile_font || "Inter");
   reactExports.useEffect(() => {

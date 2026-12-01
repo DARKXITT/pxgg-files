@@ -6263,6 +6263,12 @@ html[data-theme="christmas"] .quick-orb.active {
   font: 700 17px var(--display);
   padding: 0;
 }
+.profile-field { border: none; }
+.profile-field input, .profile-field textarea { border: 1px solid rgba(255,255,255,.08); }
+.profile-field > span { color: #ffffff !important; font-weight: 800; }
+.profile-badge-picker-head span { color: #ffffff !important; font-weight: 800; }
+.public-profile-label { color: #ffffff !important; font-weight: 800; }
+.profile-dialog-card { border: none; }
 
 .profile-dialog-card-handle { color: #b5bac1; font: 11px var(--mono); }
 
