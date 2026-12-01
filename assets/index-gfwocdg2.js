@@ -27985,8 +27985,8 @@ async function rest(table, query, token) {
   return readResponse(response);
 }
 async function getAppAccount(session) {
-  const base = "account_id,auth_user_id,username,role,authorized";
-  const withProfile = `${base},display_name,avatar_url,bio,badges`;
+  const base = "account_id,auth_user_id,username,role,authorized,created_at";
+  const withProfile = `${base},display_name,avatar_url,bio,badges,cargo,is_pro,profile_banner,profile_accent,profile_style`;
   const withBoth = `${withProfile},can_access_pxgg_agent,agent_access`;
   const withExisting = `${withProfile},can_access_pxgg_agent`;
   const withoutProfileExtras = `${base},display_name,avatar_url`;
@@ -28027,7 +28027,10 @@ async function updateAppProfile(session, displayName, avatarUrl, extra) {
   const payload = { display_name: displayName.trim(), avatar_url: avatarUrl };
   if (extra) {
     payload.bio = (extra.bio ?? "").trim() ? (extra.bio ?? "").trim() : null;
-    payload.badges = Array.isArray(extra.badges) ? extra.badges.slice(0, 6) : [];
+    if (Array.isArray(extra.badges)) payload.badges = extra.badges.slice(0, 6);
+    if (extra.profile_banner !== void 0) payload.profile_banner = extra.profile_banner;
+    if (extra.profile_accent !== void 0) payload.profile_accent = extra.profile_accent;
+    if (extra.profile_style !== void 0) payload.profile_style = extra.profile_style;
   }
   const response = await fetch(`${projectUrl}/rest/v1/app_accounts?auth_user_id=eq.${encodeURIComponent(session.user.id)}`, {
     method: "PATCH",
@@ -28050,6 +28053,42 @@ async function uploadProfileAvatar(session, file) {
   });
   await readResponse(response);
   return `${projectUrl}/storage/v1/object/public/profile-avatars/${path.split("/").map(encodeURIComponent).join("/")}`;
+}
+async function listFavorites(session) {
+  const response = await fetch(`${projectUrl}/rest/v1/pxgg_favorites?select=item_type,item_id&order=created_at.desc`, {
+    headers: { apikey: anonKey, Authorization: `Bearer ${session.access_token}` }
+  });
+  return readResponse(response);
+}
+async function addFavorite(session, itemType, itemId) {
+  const response = await fetch(`${projectUrl}/rest/v1/pxgg_favorites`, {
+    method: "POST",
+    headers: { apikey: anonKey, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({ auth_user_id: session.user.id, item_type: itemType, item_id: itemId })
+  });
+  await readResponse(response);
+}
+async function removeFavorite(session, itemType, itemId) {
+  const response = await fetch(`${projectUrl}/rest/v1/pxgg_favorites?auth_user_id=eq.${encodeURIComponent(session.user.id)}&item_type=eq.${encodeURIComponent(itemType)}&item_id=eq.${encodeURIComponent(itemId)}`, {
+    method: "DELETE",
+    headers: { apikey: anonKey, Authorization: `Bearer ${session.access_token}` }
+  });
+  await readResponse(response);
+}
+async function adminSetMember(session, accountId, patch) {
+  await rpc("pxgg_admin_set_member", {
+    p_account_id: accountId,
+    p_cargo: patch.cargo ?? null,
+    p_is_pro: patch.isPro ?? null,
+    p_badges: patch.badges ?? null,
+    p_profile_banner: patch.profileBanner ?? null,
+    p_profile_accent: patch.profileAccent ?? null
+  }, session);
+}
+async function getMemberStats(session, accountId) {
+  const rows = await rpc("pxgg_member_stats", { p_account_id: accountId }, session);
+  const row = rows?.[0];
+  return { favorites: Number(row?.favorites) || 0, likes: Number(row?.likes) || 0 };
 }
 async function getCatalogRatings(session) {
   const rows = await rest("catalog_ratings", "select=item_type,item_id,auth_user_id,reaction", session.access_token);
@@ -28596,6 +28635,21 @@ const HardDriveDownload = createLucideIcon("HardDriveDownload", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
+const Heart = createLucideIcon("Heart", [
+  [
+    "path",
+    {
+      d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
+      key: "c3ymky"
+    }
+  ]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 const House = createLucideIcon("House", [
   ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", key: "5wwlr5" }],
   [
@@ -29133,6 +29187,7 @@ function App() {
   const [deviceError, setDeviceError] = reactExports.useState("");
   const [trustedDevices, setTrustedDevices] = reactExports.useState([]);
   const [ratings, setRatings] = reactExports.useState({});
+  const [favorites, setFavorites] = reactExports.useState([]);
   const [feedbackItem, setFeedbackItem] = reactExports.useState(null);
   const feedbackNoticeShown = reactExports.useRef(false);
   const [playingMovie, setPlayingMovie] = reactExports.useState(null);
@@ -29362,20 +29417,26 @@ function App() {
   reactExports.useEffect(() => {
     if (!session || !account?.authorized || deviceState !== "trusted") {
       setRatings({});
+      setFavorites([]);
       return;
     }
     let alive = true;
-    const refresh = () => void getCatalogRatings(session).then((value) => {
-      if (alive) {
-        setRatings(value);
-        feedbackNoticeShown.current = false;
-      }
-    }).catch((error) => {
-      if (alive && !feedbackNoticeShown.current) {
-        feedbackNoticeShown.current = true;
-        setNotice(`As avaliações ainda não estão disponíveis: ${String(error)}`);
-      }
-    });
+    const refresh = () => {
+      void getCatalogRatings(session).then((value) => {
+        if (alive) {
+          setRatings(value);
+          feedbackNoticeShown.current = false;
+        }
+      }).catch((error) => {
+        if (alive && !feedbackNoticeShown.current) {
+          feedbackNoticeShown.current = true;
+          setNotice(`As avaliações ainda não estão disponíveis: ${String(error)}`);
+        }
+      });
+      void listFavorites(session).then((value) => {
+        if (alive) setFavorites(value);
+      }).catch(() => void 0);
+    };
     refresh();
     const timer = window.setInterval(refresh, 3e4);
     return () => {
@@ -29383,6 +29444,18 @@ function App() {
       window.clearInterval(timer);
     };
   }, [session?.access_token, account?.authorized, deviceState]);
+  reactExports.useEffect(() => {
+    if (!session || !account?.authorized) return;
+    const owned = new Set(account.badges ?? []);
+    const next = new Set(owned);
+    next.add("games");
+    const created = account.created_at ? new Date(account.created_at).getTime() : 0;
+    if (created && Date.now() - created >= 365 * 24 * 60 * 60 * 1e3) next.add("veterano");
+    const likes = Object.values(ratings).filter((r) => r.myReaction === 1).length;
+    if (collectorTier(favorites.length, likes)) next.add("colecionador");
+    if (next.size === owned.size) return;
+    void updateAppProfile(session, account.display_name || account.username, account.avatar_url ?? null, { badges: [...next] }).then((updated) => setAccount(updated)).catch(() => void 0);
+  }, [session?.access_token, account?.account_id, account?.badges?.join("|"), account?.created_at, favorites.length, ratings]);
   reactExports.useEffect(() => {
     const timer = window.setTimeout(() => localStorage.setItem("pxgg.downloads", JSON.stringify(downloads)), 350);
     return () => window.clearTimeout(timer);
@@ -29504,6 +29577,7 @@ function App() {
       const url = await getMoviePlaybackUrl(session, item);
       if (!["https:", "http:"].includes(new URL(url).protocol)) throw new Error("O filme precisa de um URL HTTPS ou ficheiro no armazenamento do projeto.");
       setPlayingMovie({ item, url });
+      void awardBadge("cinefilo");
     } catch (e) {
       setNotice(`Não foi possível reproduzir o filme: ${String(e)}`);
     } finally {
@@ -29524,6 +29598,26 @@ function App() {
   const postCatalogComment = async (item, body) => {
     if (!session) throw new Error("Inicia sessão para comentar.");
     await addCatalogComment(session, item.categoryId, item.id, body);
+  };
+  const toggleFavorite = async (item) => {
+    if (!session) return;
+    const exists = favorites.some((f) => f.item_type === item.categoryId && f.item_id === item.id);
+    try {
+      if (exists) await removeFavorite(session, item.categoryId, item.id);
+      else await addFavorite(session, item.categoryId, item.id);
+      setFavorites(await listFavorites(session));
+    } catch (e) {
+      setNotice(`Não foi possível atualizar os favoritos: ${String(e)}`);
+    }
+  };
+  const awardBadge = async (badgeId) => {
+    if (!session || !account) return;
+    if ((account.badges ?? []).includes(badgeId)) return;
+    try {
+      const updated = await updateAppProfile(session, account.display_name || account.username, account.avatar_url ?? null, { badges: [...account.badges ?? [], badgeId] });
+      setAccount(updated);
+    } catch {
+    }
   };
   const saveProfile = async (displayName, avatarUrl, extra) => {
     if (!session) throw new Error("Inicia sessão para editar o perfil.");
@@ -29677,10 +29771,10 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
           ] })
         ] }),
-        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, ratings, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPage, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
-        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPortal, { isAdmin: account.role === "admin", onMessage: setNotice }),
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPortal, { session, account, isAdmin: account.role === "admin", onMessage: setNotice }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "page-footer", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "PXGG STUDIOS ",
@@ -30460,7 +30554,78 @@ function DeviceManagement({ trusted, onRefresh, onRevoke }) {
     ] })
   ] });
 }
-function AdminPortal({ isAdmin, onMessage }) {
+function AdminMembers({ session, account, onMessage }) {
+  const [profiles, setProfiles] = reactExports.useState([]);
+  const [loading, setLoading] = reactExports.useState(true);
+  const [busyId, setBusyId] = reactExports.useState(null);
+  const [filter, setFilter] = reactExports.useState("");
+  const load = reactExports.useCallback(async () => {
+    setLoading(true);
+    try {
+      setProfiles(await listCommunityProfiles(session));
+    } catch (e) {
+      onMessage(`Não foi possível carregar membros: ${String(e)}`);
+    } finally {
+      setLoading(false);
+    }
+  }, [session, onMessage]);
+  reactExports.useEffect(() => {
+    void load();
+  }, [load]);
+  const apply = async (id, patch) => {
+    setBusyId(id);
+    try {
+      await adminSetMember(session, id, patch);
+      await load();
+    } catch (e) {
+      onMessage(`Falha ao atualizar membro: ${String(e)}`);
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const visible = profiles.filter((p) => p.account_id !== account.account_id).filter((p) => (p.display_name || p.username).toLowerCase().includes(filter.toLowerCase()));
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "admin-members", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-reference-head", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
+        " GESTÃO DE MEMBROS"
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Cargos e PRO" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-members-toolbar", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: "admin-members-search", placeholder: "Procurar membro…", value: filter, onChange: (e) => setFilter(e.target.value) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", onClick: () => void load(), disabled: loading, children: loading ? "A carregar…" : "Atualizar" })
+    ] }),
+    loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "admin-members-empty", children: "A carregar membros…" }) : visible.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "admin-members-empty", children: "Sem membros para mostrar." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-members-list", children: visible.map((person) => {
+      const busy = busyId === person.account_id;
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "admin-member-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-member-id", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-member-avatar", children: person.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: person.avatar_url, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(UserRound, { size: 16 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: person.display_name || person.username }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+              "@",
+              person.username,
+              " · ID ",
+              person.account_id
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-member-current", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `admin-member-cargo cargo-${person.cargo ?? "member"}`, children: cargoLabel(person.role, person.cargo) }),
+          person.is_pro && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-member-pro", children: "PRO" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-member-actions", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-member-cargos", children: [["member", "Membro"], ["modder", "Modder"], ["tester", "Ajudante"]].map(
+            ([value, label]) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", disabled: busy, className: (person.cargo ?? "member") === value ? "active" : "", onClick: () => void apply(person.account_id, { cargo: value }), children: label }, value)
+          ) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", disabled: busy, className: `admin-member-probtn${person.is_pro ? " on" : ""}`, onClick: () => void apply(person.account_id, { isPro: !person.is_pro }), children: person.is_pro ? "Retirar PRO" : "Dar PRO" })
+        ] })
+      ] }, person.account_id);
+    }) })
+  ] });
+}
+function AdminPortal({ session, account, isAdmin, onMessage }) {
   const openModHub = () => void window.pxgg.openExternal("https://mod-sharing-app-back-u3ur.bolt.host/").catch((e) => onMessage(String(e)));
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "admin-page", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "admin-console-hero", children: [
@@ -30513,6 +30678,7 @@ function AdminPortal({ isAdmin, onMessage }) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Biblioteca PXGG" })
       ] })
     ] }),
+    isAdmin && /* @__PURE__ */ jsxRuntimeExports.jsx(AdminMembers, { session, account, onMessage }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-workspace", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "admin-primary", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-primary-top", children: [
@@ -30669,7 +30835,7 @@ function CatalogItemCover({ item, icon: Icon2, isMovie }) {
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "item-version", children: isMovie && duration ? `${duration} min` : item.version ? `v${item.version}` : "" })
   ] });
 }
-function CatalogView({ page, catalog, query, start, ratings, onRate, onFeedback }) {
+function CatalogView({ page, catalog, query, start, ratings, favorites, onToggleFavorite, onRate, onFeedback }) {
   const prefix = page === "Movies" ? "movie" : page === "AgentsAI" ? "agent" : "mod";
   const items = catalog.items.filter((i) => {
     const id = i.categoryId.toLowerCase();
@@ -30697,6 +30863,10 @@ function CatalogView({ page, catalog, query, start, ratings, onRate, onFeedback 
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `catalog-reaction-btn ${summary.myReaction === -1 ? "reaction-selected" : ""}`, title: "Não gostei", onClick: () => onRate(i, -1), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(ThumbsDown, { size: 12 }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: summary.negative })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `catalog-reaction-btn ${favorites.some((f) => f.item_type === i.categoryId && f.item_id === i.id) ? "reaction-selected" : ""}`, title: "Favorito", onClick: () => onToggleFavorite(i), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 12 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Favorito" })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "feedback-comments-button", onClick: () => onFeedback(i), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(MessageCircle, { size: 12 }),
@@ -30963,34 +31133,47 @@ function CatalogFeedbackDialog({ item, session, account, summary, onClose, onCom
   ] }) }), document.body);
 }
 const BADGE_CATALOG = [
-  { id: "gamer", label: "Gamer", hint: "Vive dentro do jogo", icon: Gamepad2, tone: "violet" },
-  { id: "cinefilo", label: "Cinéfilo", hint: "Maratona de filmes", icon: Clapperboard, tone: "rose" },
-  { id: "modder", label: "Modder", hint: "Modifica tudo", icon: Wrench, tone: "emerald" },
-  { id: "dev", label: "Programador", hint: "Vive no código", icon: CodeXml, tone: "cyan" },
-  { id: "agent", label: "PXGG Agent", hint: "Usa o agente oficial", icon: Bot, tone: "violet" },
-  { id: "colecionador", label: "Colecionador", hint: "Junta tudo", icon: Boxes, tone: "amber" },
-  { id: "ajudante", label: "Ajudante", hint: "Ajuda a comunidade", icon: Users, tone: "emerald" },
-  { id: "speedrun", label: "Speedrun", hint: "Sempre com pressa", icon: Zap, tone: "amber" },
-  { id: "veterano", label: "Veterano", hint: "Já cá anda há tempo", icon: Sparkles, tone: "slate" },
-  { id: "pro", label: "Pro", hint: "Nível alto", icon: ShieldCheck, tone: "cyan" }
+  { id: "games", label: "GAMES", hint: "Criou conta no PXGG Hub", icon: Gamepad2, tone: "violet" },
+  { id: "cinefilo", label: "Cinéfilo", hint: "Assistiu a um filme", icon: Clapperboard, tone: "rose" },
+  { id: "agent", label: "PXGG Agent", hint: "Descarregou o PXGG Agent", icon: Bot, tone: "violet" },
+  { id: "colecionador", label: "Colecionador", hint: "Favoritos e avaliações", icon: Boxes, tone: "amber" },
+  { id: "veterano", label: "Veterano", hint: "Membro há mais de 1 ano", icon: Sparkles, tone: "slate" },
+  { id: "pro", label: "PRO", hint: "Personalização de perfil", icon: Crown, tone: "amber" }
 ];
 const BADGE_BY_ID = new Map(BADGE_CATALOG.map((badge) => [badge.id, badge]));
-function BadgeChip({ badge, size = 0 }) {
+function cargoLabel(role, cargo) {
+  if (role === "admin") return "Administrador";
+  if (cargo === "modder") return "Modder";
+  if (cargo === "tester") return "Ajudante";
+  return "Membro";
+}
+function collectorTier(favorites, likes) {
+  if (favorites >= 50 && likes >= 20) return "Diamante";
+  if (favorites >= 35 && likes >= 12) return "Platina";
+  if (favorites >= 20 && likes >= 7) return "Ouro";
+  if (favorites >= 10 && likes >= 3) return "Prata";
+  if (favorites >= 5 && likes >= 1) return "Bronze";
+  return null;
+}
+function BadgeChip({ badge, size = 0, label }) {
   const Icon2 = badge.icon;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: `pxgg-badge tone-${badge.tone}${size ? " compact" : ""}`, title: badge.hint, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: size || 13 }),
-    !size && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: badge.label })
+    !size && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: label ?? badge.label })
   ] });
 }
-function ProfileBadges({ accountId, role, badges, compact = false }) {
+function ProfileBadges({ accountId, role, cargo, isPro, badges, compact = false, collectorTier: collectorTier2 }) {
   const chosen = (badges ?? []).map((id) => BADGE_BY_ID.get(id)).filter((badge) => Boolean(badge));
   const automatic = [];
   if (accountId === 1) automatic.push({ id: "fundador", label: "Fundador", hint: "Criou o PXGG Hub", icon: Crown, tone: "amber" });
   if (role === "admin" && accountId !== 1) automatic.push({ id: "admin", label: "Admin", hint: "Administra a comunidade", icon: ShieldCheck, tone: "rose" });
+  if (cargo === "tester") automatic.push({ id: "ajudante", label: "Ajudante", hint: "Tester do app", icon: Users, tone: "emerald" });
+  if (cargo === "modder") automatic.push({ id: "modder", label: "Modder", hint: "Braço direito do dono", icon: Wrench, tone: "emerald" });
+  if (isPro) automatic.push({ id: "pro", label: "PRO", hint: "Personalização de perfil", icon: Crown, tone: "amber" });
   const all = [...automatic, ...chosen];
   if (!all.length) return null;
-  if (compact) return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pxgg-badge-row compact", children: all.slice(0, 3).map((badge) => /* @__PURE__ */ jsxRuntimeExports.jsx(BadgeChip, { badge, size: 12 }, badge.id)) });
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pxgg-badge-row", children: all.map((badge) => /* @__PURE__ */ jsxRuntimeExports.jsx(BadgeChip, { badge }, badge.id)) });
+  if (compact) return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pxgg-badge-row compact", children: all.slice(0, 4).map((badge) => /* @__PURE__ */ jsxRuntimeExports.jsx(BadgeChip, { badge, size: 12, label: badge.id === "colecionador" && collectorTier2 ? `Colecionador · ${collectorTier2}` : void 0 }, badge.id)) });
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pxgg-badge-row", children: all.map((badge) => /* @__PURE__ */ jsxRuntimeExports.jsx(BadgeChip, { badge, label: badge.id === "colecionador" && collectorTier2 ? `Colecionador · ${collectorTier2}` : void 0 }, badge.id)) });
 }
 function CommunityView({ session, account, query, onNotice, onPendingChange, onFriendsChange }) {
   const [profiles, setProfiles] = reactExports.useState([]);
@@ -31157,9 +31340,9 @@ function CommunityView({ session, account, query, onNotice, onPendingChange, onF
           profile.username
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: profile.account_id, role: profile.role, badges: profile.badges, compact: true }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: profile.account_id, role: profile.role, cargo: profile.cargo, isPro: profile.is_pro, badges: profile.badges, compact: true }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "community-role", children: [
-        profile.role === "admin" ? "Administrador" : "Membro",
+        cargoLabel(profile.role, profile.cargo),
         " · ID ",
         profile.account_id
       ] }),
@@ -31174,10 +31357,20 @@ function CommunityView({ session, account, query, onNotice, onPendingChange, onF
       account.display_name || account.username,
       ") não aparece nesta lista."
     ] }),
-    openProfile && /* @__PURE__ */ jsxRuntimeExports.jsx(PublicProfileDialog, { profile: profiles.find((person) => person.auth_user_id === openProfile.auth_user_id) ?? openProfile, onClose: () => setOpenProfile(null), actions: profileActions(profiles.find((person) => person.auth_user_id === openProfile.auth_user_id) ?? openProfile) })
+    openProfile && /* @__PURE__ */ jsxRuntimeExports.jsx(PublicProfileDialog, { session, profile: profiles.find((person) => person.auth_user_id === openProfile.auth_user_id) ?? openProfile, onClose: () => setOpenProfile(null), actions: profileActions(profiles.find((person) => person.auth_user_id === openProfile.auth_user_id) ?? openProfile) })
   ] });
 }
-function PublicProfileDialog({ profile, onClose, actions }) {
+function PublicProfileDialog({ session, profile, onClose, actions }) {
+  const [tier, setTier] = reactExports.useState(null);
+  reactExports.useEffect(() => {
+    let alive = true;
+    void getMemberStats(session, profile.account_id).then((stats) => {
+      if (alive) setTier(collectorTier(stats.favorites, stats.likes));
+    }).catch(() => void 0);
+    return () => {
+      alive = false;
+    };
+  }, [session, profile.account_id]);
   reactExports.useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -31195,8 +31388,8 @@ function PublicProfileDialog({ profile, onClose, actions }) {
   const friendship = profile.friendship_status === "friend" ? "Amigos" : profile.friendship_status === "pending_incoming" ? "Pedido recebido" : profile.friendship_status === "pending_outgoing" ? "Pedido enviado" : "Sem ligação";
   return reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "public-profile-backdrop", role: "dialog", "aria-modal": "true", "aria-label": `Perfil de ${display}`, onMouseDown: (e) => {
     if (e.target === e.currentTarget) onClose();
-  }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: `public-profile-dialog role-${profile.role}`, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-banner", children: [
+  }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: `public-profile-dialog role-${profile.role}`, style: profile.is_pro && profile.profile_accent ? { "--profile-accent": profile.profile_accent } : void 0, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-banner", style: profile.is_pro && profile.profile_banner ? { background: profile.profile_banner } : void 0, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "public-profile-glow", "aria-hidden": "true" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "public-profile-close", type: "button", onClick: onClose, "aria-label": "Fechar perfil", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "public-profile-tag", children: [
@@ -31218,11 +31411,11 @@ function PublicProfileDialog({ profile, onClose, actions }) {
           "@",
           profile.username
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `public-profile-role-pill ${profile.role}`, children: profile.role === "admin" ? "Administrador" : "Membro" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `public-profile-role-pill ${profile.role}`, children: cargoLabel(profile.role, profile.cargo) })
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-body", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: profile.account_id, role: profile.role, badges: profile.badges }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: profile.account_id, role: profile.role, cargo: profile.cargo, isPro: profile.is_pro, badges: profile.badges, collectorTier: tier }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-about", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "public-profile-label", children: "SOBRE MIM" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: profile.bio?.trim() || "Este membro ainda não escreveu nenhuma descrição." })
@@ -31234,7 +31427,7 @@ function PublicProfileDialog({ profile, onClose, actions }) {
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Função" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: profile.role === "admin" ? "Administrador" : "Membro" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: cargoLabel(profile.role, profile.cargo) })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Na comunidade desde" }),
@@ -31271,18 +31464,29 @@ function ProfileDialog({ session, account, onClose, onSave }) {
       return "";
     }
   })());
-  const [badges, setBadges] = reactExports.useState(() => Array.isArray(account.badges) ? account.badges : []);
-  const [banner, setBanner] = reactExports.useState(() => {
+  const isPro = Boolean(account.is_pro);
+  const [banner, setBanner] = reactExports.useState(() => account.profile_banner || (() => {
     try {
       return localStorage.getItem(`${key}.banner`) || PROFILE_BANNERS[0].value;
     } catch {
       return PROFILE_BANNERS[0].value;
     }
-  });
+  })());
+  const [accent, setAccent] = reactExports.useState(() => account.profile_accent || "#a855f7");
   const [busy, setBusy] = reactExports.useState(false);
   const [error, setError] = reactExports.useState("");
   const [cropSource, setCropSource] = reactExports.useState(null);
+  const [tier, setTier] = reactExports.useState(null);
   const fileInput = reactExports.useRef(null);
+  reactExports.useEffect(() => {
+    let alive = true;
+    void getMemberStats(session, account.account_id).then((stats) => {
+      if (alive) setTier(collectorTier(stats.favorites, stats.likes));
+    }).catch(() => void 0);
+    return () => {
+      alive = false;
+    };
+  }, [session, account.account_id]);
   reactExports.useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -31333,7 +31537,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     try {
       const url = await uploadProfileAvatar(session, file);
       setAvatar(url);
-      if (name.trim().length >= 2) await onSave(name.trim(), url, { bio: about.trim() || null, badges });
+      if (name.trim().length >= 2) await onSave(name.trim(), url, { bio: about.trim() || null, ...isPro ? { profile_banner: banner, profile_accent: accent } : {} });
       closeCrop();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -31363,7 +31567,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     setBusy(true);
     setError("");
     try {
-      await onSave(name.trim(), avatar.trim() || null, { bio: about.trim() || null, badges });
+      await onSave(name.trim(), avatar.trim() || null, { bio: about.trim() || null, ...isPro ? { profile_banner: banner, profile_accent: accent } : {} });
       try {
         localStorage.setItem(`${key}.about`, about.trim());
         localStorage.setItem(`${key}.banner`, banner);
@@ -31431,24 +31635,23 @@ function ProfileDialog({ session, account, onClose, onSave }) {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker-head", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "INSIGNIAS" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
-                badges.length,
-                "/6 escolhidas"
-              ] })
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "INSIGNIAS CONQUISTADAS" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "automáticas" })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-badge-picker-grid", children: BADGE_CATALOG.map((option) => {
-              const selected = badges.includes(option.id);
-              const Icon2 = option.icon;
-              return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: `profile-badge-option tone-${option.tone}${selected ? " selected" : ""}`, onClick: () => setBadges((current) => selected ? current.filter((id) => id !== option.id) : current.length >= 6 ? current : [...current, option.id]), title: option.hint, "aria-pressed": selected, children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 14 }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: option.label })
-              ] }, option.id);
-            }) }),
-            badges.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-preview", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PRÉ-VISUALIZAÇÃO" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: account.account_id, role: account.role, badges })
-            ] })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: account.account_id, role: account.role, cargo: account.cargo, isPro: account.is_pro, badges: account.badges, collectorTier: tier })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-section", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker-head", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PRO · PERSONALIZAÇÃO" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: isPro ? "ativo" : "bloqueado" })
+            ] }),
+            isPro ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-controls", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "COR DO PERFIL" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", value: accent, onChange: (e) => setAccent(e.target.value) })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-swatches", children: ["#a855f7", "#06b6d4", "#10b981", "#f59e0b", "#f43f5e", "#e2e8f0"].map((color) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: accent === color ? "selected" : "", style: { background: color }, onClick: () => setAccent(color), "aria-label": `Cor ${color}` }, color)) })
+            ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-pro-locked", children: "O PRO desbloqueia banner e cor de perfil, no estilo do Discord Nitro. Só o dono atribui o PRO." })
           ] }),
           error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-dialog-error", role: "alert", children: error }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "profile-dialog-footer", children: [
@@ -31687,7 +31890,8 @@ function DownloadsPage({ downloads, onClearHistory }) {
   ] });
 }
 function PXGGAgentView({
-  onNotice
+  onNotice,
+  onAward
 }) {
   const [downloadingFile, setDownloadingFile] = reactExports.useState(null);
   const handleDownloadAgentFile = async (filename) => {
@@ -31697,6 +31901,7 @@ function PXGGAgentView({
       onNotice(`A descarregar ${filename}…`);
       const result = await window.pxgg.downloadAgentFile(filename);
       onNotice(`${filename} descarregado para: ${result.destPath}`);
+      onAward?.("agent");
     } catch (e) {
       onNotice(`Não foi possível descarregar ${filename}: ${String(e)}`);
     } finally {
