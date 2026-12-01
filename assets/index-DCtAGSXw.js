@@ -31467,6 +31467,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
   const [busy, setBusy] = reactExports.useState(false);
   const [error, setError] = reactExports.useState("");
   const [cropSource, setCropSource] = reactExports.useState(null);
+  const [bannerCropSource, setBannerCropSource] = reactExports.useState(null);
   const [tier, setTier] = reactExports.useState(null);
   const fileInput = reactExports.useRef(null);
   reactExports.useEffect(() => {
@@ -31638,28 +31639,44 @@ function ProfileDialog({ session, account, onClose, onSave }) {
             ] }),
             isPro ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-controls", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-banner-preview", style: banner ? { backgroundImage: `url(${banner})` } : { background: accent }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "BANNER" }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-banner-preview", style: banner ? { backgroundImage: `url(${banner})` } : { background: accent }, onClick: () => {
+                  if (!busy) document.getElementById("pxgg-banner-file")?.click();
+                }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: banner ? "CLICA PARA TROCAR" : "CLICA PARA ADICIONAR BANNER" }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "pxgg-banner-file", type: "file", accept: "image/*", style: { display: "none" }, onChange: (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  if (!f.type.startsWith("image/")) {
+                    setError("Escolhe um ficheiro de imagem.");
+                    e.target.value = "";
+                    return;
+                  }
+                  if (f.size > 10 * 1024 * 1024) {
+                    setError("A imagem tem de ter no máximo 10 MB.");
+                    e.target.value = "";
+                    return;
+                  }
+                  const src = URL.createObjectURL(f);
+                  const img = new Image();
+                  img.onload = () => {
+                    if (img.naturalWidth < 540 || img.naturalHeight < 180) {
+                      URL.revokeObjectURL(src);
+                      setError("A imagem tem de ter pelo menos 540×180.");
+                      e.target.value = "";
+                      return;
+                    }
+                    setBannerCropSource(src);
+                  };
+                  img.onerror = () => {
+                    URL.revokeObjectURL(src);
+                    setError("Não foi possível abrir a imagem.");
+                    e.target.value = "";
+                  };
+                  img.src = src;
+                  e.target.value = "";
+                }, disabled: busy }),
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner-actions", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "secondary-button profile-pro-upload", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "file", accept: "image/*", onChange: async (e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      setBusy(true);
-                      setError("");
-                      try {
-                        const url = await uploadProfileBanner(session, f);
-                        setBanner(url);
-                      } catch (err) {
-                        setError(err instanceof Error ? err.message : String(err));
-                      } finally {
-                        setBusy(false);
-                        e.target.value = "";
-                      }
-                    }, disabled: busy }),
-                    "Carregar banner"
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "secondary-button", onClick: () => setBanner(""), disabled: busy, children: "Remover" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "GIF/PNG/JPG até 8 MB. Proporção 3:1 recomendada." })
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "secondary-button", onClick: () => setBanner(""), disabled: busy || !banner, children: "Remover" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "GIF/PNG/JPG até 10 MB. Proporção 3:1." })
                 ] })
               ] }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
@@ -31677,7 +31694,24 @@ function ProfileDialog({ session, account, onClose, onSave }) {
         ] })
       ] })
     ] }),
-    cropSource && /* @__PURE__ */ jsxRuntimeExports.jsx(AvatarCropDialog, { source: cropSource, busy, onCancel: closeCrop, onConfirm: confirmCrop })
+    cropSource && /* @__PURE__ */ jsxRuntimeExports.jsx(AvatarCropDialog, { source: cropSource, busy, onCancel: closeCrop, onConfirm: confirmCrop }),
+    bannerCropSource && /* @__PURE__ */ jsxRuntimeExports.jsx(BannerCropDialog, { source: bannerCropSource, busy, onCancel: () => {
+      URL.revokeObjectURL(bannerCropSource);
+      setBannerCropSource(null);
+    }, onConfirm: async (file) => {
+      setBusy(true);
+      setError("");
+      try {
+        const url = await uploadProfileBanner(session, file);
+        setBanner(url);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setBusy(false);
+        URL.revokeObjectURL(bannerCropSource);
+        setBannerCropSource(null);
+      }
+    } })
   ] }), document.body);
 }
 function AvatarCropDialog({ source, busy, onCancel, onConfirm }) {
@@ -31780,6 +31814,96 @@ function AvatarCropDialog({ source, busy, onCancel, onConfirm }) {
     /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", disabled: busy, onClick: onCancel, children: "Cancelar" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button", type: "button", disabled: busy || !natural.width, onClick: () => void confirm(), children: busy ? "A guardar…" : "Usar esta imagem" })
+    ] })
+  ] }) }), document.body);
+}
+function BannerCropDialog({ source, busy, onCancel, onConfirm }) {
+  const W = 540, H = 180;
+  const [zoom, setZoom] = reactExports.useState(1);
+  const [offset, setOffset] = reactExports.useState({ x: 0, y: 0 });
+  const [natural, setNatural] = reactExports.useState({ width: 0, height: 0 });
+  const drag = reactExports.useRef(null);
+  reactExports.useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+  reactExports.useEffect(() => {
+    const image = new Image();
+    image.onload = () => setNatural({ width: image.naturalWidth, height: image.naturalHeight });
+    image.src = source;
+  }, [source]);
+  const base = natural.width && natural.height ? Math.max(W / natural.width, H / natural.height) : 1;
+  const imageWidth = natural.width * base * zoom;
+  const imageHeight = natural.height * base * zoom;
+  const left = (W - imageWidth) / 2 + offset.x;
+  const top = (H - imageHeight) / 2 + offset.y;
+  function movePointer(e) {
+    if (!drag.current) return;
+    const maxX = Math.max(0, (imageWidth - W) / 2);
+    const maxY = Math.max(0, (imageHeight - H) / 2);
+    setOffset({ x: Math.max(-maxX, Math.min(maxX, drag.current.ox + e.clientX - drag.current.x)), y: Math.max(-maxY, Math.min(maxY, drag.current.oy + e.clientY - drag.current.y)) });
+  }
+  function changeZoom(value) {
+    setZoom(value);
+    const nextW = natural.width * base * value;
+    const nextH = natural.height * base * value;
+    setOffset((o) => ({ x: Math.max(-Math.max(0, (nextW - W) / 2), Math.min(Math.max(0, (nextW - W) / 2), o.x)), y: Math.max(-Math.max(0, (nextH - H) / 2), Math.min(Math.max(0, (nextH - H) / 2), o.y)) }));
+  }
+  async function confirm() {
+    if (!natural.width || !natural.height) return;
+    const scale = base * zoom;
+    const sideW = W / scale;
+    const sideH = H / scale;
+    const centerX = natural.width / 2 - offset.x / scale;
+    const centerY = natural.height / 2 - offset.y / scale;
+    const sx = Math.max(0, Math.min(natural.width - sideW, centerX - sideW / 2));
+    const sy = Math.max(0, Math.min(natural.height - sideH, centerY - sideH / 2));
+    const image = new Image();
+    image.src = source;
+    await new Promise((resolve, reject) => {
+      if (image.complete) resolve();
+      else {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error("Não foi possível processar a imagem."));
+      }
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 360;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Não foi possível criar o recorte.");
+    context.drawImage(image, sx, sy, sideW, sideH, 0, 0, 1080, 360);
+    const blob = await new Promise((resolve, reject) => canvas.toBlob((b) => b ? resolve(b) : reject(new Error("Não foi possível guardar o recorte.")), "image/webp", 0.92));
+    await onConfirm(new File([blob], "pxgg-banner.webp", { type: "image/webp" }));
+  }
+  return reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "avatar-crop-backdrop", role: "dialog", "aria-modal": "true", onMouseDown: (e) => {
+    if (e.target === e.currentTarget && !busy) onCancel();
+  }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "avatar-crop-dialog", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Recortar banner (3:1)" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: onCancel, disabled: busy, "aria-label": "Fechar", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "avatar-crop-stage", style: { width: W, height: H }, onPointerDown: (e) => {
+      drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }, onPointerMove: movePointer, onPointerUp: () => {
+      drag.current = null;
+    }, onPointerCancel: () => {
+      drag.current = null;
+    }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: source, alt: "", style: { width: imageWidth, height: imageHeight, left, top, position: "absolute" }, draggable: false }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "avatar-crop-mask", style: { width: W, height: H } })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "avatar-crop-zoom", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Zoom" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "range", min: 1, max: 3, step: 0.01, value: zoom, onChange: (e) => changeZoom(Number(e.target.value)) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", disabled: busy, onClick: onCancel, children: "Cancelar" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-save-button", type: "button", disabled: busy, onClick: () => void confirm().catch((e) => console.error(e)), children: busy ? "A guardar…" : "Usar banner" })
     ] })
   ] }) }), document.body);
 }
