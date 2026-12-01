@@ -31601,8 +31601,8 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     if (e.target === e.currentTarget && !busy) onClose();
   }, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `profile-duo${isPro ? " has-pro" : ""}`, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "profile-dialog", style: { ...bgStyle, ...fontStyle, borderRadius: 18, overflow: "hidden" }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-scroll", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-card", style: bgStyle, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "profile-dialog", style: { ...bgStyle, ...fontStyle, borderRadius: 18, overflow: "hidden" }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-scroll", style: bgStyle, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-card", style: { background: "transparent" }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-dialog-banner", style: bannerStyle, children: !isPro && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-banner-swatches", "aria-label": "Cor da capa", children: PROFILE_BANNERS.map((option) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", title: option.name, "aria-label": option.name, className: banner === option.value ? "selected" : "", style: { background: option.value }, onClick: () => changeBanner(option.value) }, option.name)) }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-identity", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `profile-avatar-wrap ${avatar ? "has-avatar" : ""}`, children: [

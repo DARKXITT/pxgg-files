@@ -6294,7 +6294,7 @@ html[data-theme="christmas"] .quick-orb.active {
 
 .profile-dialog-card-handle { color: #b5bac1; font: 11px var(--mono); }
 
-.profile-dialog-form { display: grid; gap: 13px; margin-top: 16px; padding: 0 16px 16px; }
+.profile-dialog-form { display: grid; gap: 13px; margin-top: 16px; padding: 0 16px 16px; background: transparent; }
 .profile-field { display: grid; gap: 6px; }
 .profile-field span { color: #b5bac1; font: 700 10px var(--display); letter-spacing: .5px; }
 
