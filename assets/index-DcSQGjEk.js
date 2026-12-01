@@ -27987,11 +27987,12 @@ async function rest(table, query, token) {
 async function getAppAccount(session) {
   const base = "account_id,auth_user_id,username,role,authorized";
   const withProfile = `${base},display_name,avatar_url`;
-  const withAgent = `${withProfile},agent_access`;
+  const withBoth = `${withProfile},can_access_pxgg_agent,agent_access`;
+  const withExisting = `${withProfile},can_access_pxgg_agent`;
   const filter = `auth_user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`;
   let rows = null;
   let lastError;
-  for (const fields of [withAgent, withProfile, base]) {
+  for (const fields of [withBoth, withExisting, withProfile, base]) {
     try {
       rows = await rest("app_accounts", `select=${fields}&${filter}`, session.access_token);
       break;
@@ -29127,7 +29128,7 @@ function App() {
     }
     return false;
   });
-  const canUseAgent = Boolean(account && (account.agent_access === true || account.role === "admin"));
+  const canUseAgent = Boolean(account && (account.can_access_pxgg_agent === true || account.agent_access === true || account.role === "admin"));
   const visibleCatalog = reactExports.useMemo(() => {
     if (canUseAgent) return catalog;
     return { ...catalog, items: catalog.items.filter((item) => !item.categoryId.toLowerCase().startsWith("agent")) };
