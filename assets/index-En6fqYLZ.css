@@ -6934,3 +6934,23 @@ body { font-feature-settings: 'ss01' 1, 'cv01' 1; text-rendering: optimizeLegibi
   .admin-member-row{ grid-template-columns:1fr; }
   .admin-member-actions{ justify-content:flex-start; }
 }
+
+/* ===== PRO · Banner & cor de destaque ===== */
+.profile-pro-banner{ display:grid; gap:10px; margin-bottom:14px; }
+.profile-pro-banner-preview{
+  height:110px; border-radius:13px; background-size:cover; background-position:center;
+  background-repeat:no-repeat; display:grid; place-items:center; color:rgba(255,255,255,.7);
+  font-size:11px; letter-spacing:.12em; font-weight:700; border:1px solid rgba(148,163,184,.18);
+  background-color:#1a1728;
+}
+.profile-pro-banner-actions{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.profile-pro-banner-actions small{ color:#8b8699; font-size:11px; width:100%; }
+.profile-pro-upload{ position:relative; overflow:hidden; cursor:pointer; }
+.profile-pro-upload input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+.public-profile-banner{
+  background-size:cover; background-position:center; background-repeat:no-repeat;
+}
+.public-profile-dialog[style*="--profile-accent"] .public-profile-name,
+.public-profile-dialog[style*="--profile-accent"] .public-profile-role-pill{
+  color: var(--profile-accent);
+}

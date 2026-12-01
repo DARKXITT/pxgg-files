@@ -28041,6 +28041,19 @@ async function updateAppProfile(session, displayName, avatarUrl, extra) {
   if (!rows[0]) throw new Error("O perfil não foi atualizado. Confirma a migration e as políticas de perfil no site.");
   return rows[0];
 }
+async function uploadProfileBanner(session, file) {
+  if (!file.type.startsWith("image/")) throw new Error("Escolhe um ficheiro de imagem.");
+  if (file.size > 8 * 1024 * 1024) throw new Error("O banner deve ter no máximo 8 MB.");
+  const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+  const path = `${session.user.id}/banner-${Date.now()}.${extension}`;
+  const response = await fetch(`${projectUrl}/storage/v1/object/profile-avatars/${path.split("/").map(encodeURIComponent).join("/")}`, {
+    method: "POST",
+    headers: { apikey: anonKey, Authorization: `Bearer ${session.access_token}`, "Content-Type": file.type, "x-upsert": "true" },
+    body: file
+  });
+  await readResponse(response);
+  return `${projectUrl}/storage/v1/object/public/profile-avatars/${path.split("/").map(encodeURIComponent).join("/")}`;
+}
 async function uploadProfileAvatar(session, file) {
   if (!file.type.startsWith("image/")) throw new Error("Escolhe um ficheiro de imagem.");
   if (file.size > 3 * 1024 * 1024) throw new Error("A imagem deve ter no máximo 3 MB.");
@@ -31515,7 +31528,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     try {
       const url = await uploadProfileAvatar(session, file);
       setAvatar(url);
-      if (name.trim().length >= 2) await onSave(name.trim(), url, { bio: about.trim() || null, ...isPro ? { profile_banner: banner, profile_accent: accent } : {} });
+      if (name.trim().length >= 2) await onSave(name.trim(), url, { bio: about.trim() || null, ...isPro ? { profile_banner: banner.trim() || null, profile_accent: accent } : {} });
       closeCrop();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -31545,7 +31558,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     setBusy(true);
     setError("");
     try {
-      await onSave(name.trim(), avatar.trim() || null, { bio: about.trim() || null, ...isPro ? { profile_banner: banner, profile_accent: accent } : {} });
+      await onSave(name.trim(), avatar.trim() || null, { bio: about.trim() || null, ...isPro ? { profile_banner: banner.trim() || null, profile_accent: accent } : {} });
       try {
         localStorage.setItem(`${key}.about`, about.trim());
         localStorage.setItem(`${key}.banner`, banner);
@@ -31624,11 +31637,36 @@ function ProfileDialog({ session, account, onClose, onSave }) {
               /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: isPro ? "ativo" : "bloqueado" })
             ] }),
             isPro ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-controls", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-banner-preview", style: banner ? { backgroundImage: `url(${banner})` } : { background: accent }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "BANNER" }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner-actions", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "secondary-button profile-pro-upload", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "file", accept: "image/*", onChange: async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      setBusy(true);
+                      setError("");
+                      try {
+                        const url = await uploadProfileBanner(session, f);
+                        setBanner(url);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : String(err));
+                      } finally {
+                        setBusy(false);
+                        e.target.value = "";
+                      }
+                    }, disabled: busy }),
+                    "Carregar banner"
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "secondary-button", onClick: () => setBanner(""), disabled: busy, children: "Remover" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "GIF/PNG/JPG até 8 MB. Proporção 3:1 recomendada." })
+                ] })
+              ] }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "COR DO PERFIL" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "COR DE DESTAQUE" }),
                 /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", value: accent, onChange: (e) => setAccent(e.target.value) })
               ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-swatches", children: ["#a855f7", "#06b6d4", "#10b981", "#f59e0b", "#f43f5e", "#e2e8f0"].map((color) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: accent === color ? "selected" : "", style: { background: color }, onClick: () => setAccent(color), "aria-label": `Cor ${color}` }, color)) })
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-swatches", children: ["#a855f7", "#06b6d4", "#10b981", "#f59e0b", "#f43f5e", "#e2e8f0", "#ffffff"].map((color) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: accent === color ? "selected" : "", style: { background: color }, onClick: () => setAccent(color), "aria-label": `Cor ${color}` }, color)) })
             ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-pro-locked", children: "O PRO desbloqueia banner e cor de perfil, no estilo do Discord Nitro. Só o dono atribui o PRO." })
           ] }),
           error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-dialog-error", role: "alert", children: error }),
