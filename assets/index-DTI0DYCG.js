@@ -31388,7 +31388,7 @@ function PublicProfileDialog({ session, profile, onClose, actions }) {
     ...profile.is_pro && profile.profile_bg ? { "--profile-bg": profile.profile_bg.includes(",") ? `linear-gradient(135deg, ${profile.profile_bg})` : `${profile.profile_bg}` } : {},
     ...profile.is_pro && profile.profile_font ? { "--profile-font": profile.profile_font } : {}
   }, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-banner", style: profile.is_pro && profile.profile_banner ? { background: profile.profile_banner } : void 0, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-banner", style: profile.is_pro && profile.profile_banner ? /^(https?:|data:|blob:)/.test(profile.profile_banner) ? { backgroundImage: `url(${profile.profile_banner})`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" } : { background: profile.profile_banner } : void 0, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "public-profile-glow", "aria-hidden": "true" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "public-profile-close", type: "button", onClick: onClose, "aria-label": "Fechar perfil", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "public-profile-tag", children: [
@@ -31588,148 +31588,164 @@ function ProfileDialog({ session, account, onClose, onSave }) {
       setBusy(false);
     }
   }
+  const bannerStyle = banner ? /^(https?:|data:|blob:)/.test(banner) ? { backgroundImage: `url(${banner})`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" } : { background: banner } : { background: accent };
+  const bgStyle = profileBg.includes(",") ? { background: `linear-gradient(135deg, ${profileBg})` } : { background: profileBg };
+  const fontStyle = { fontFamily: `'${profileFont}', sans-serif` };
   return reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-backdrop", role: "dialog", "aria-modal": "true", "aria-label": "Editar perfil", onMouseDown: (e) => {
     if (e.target === e.currentTarget && !busy) onClose();
   }, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "profile-dialog", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "profile-dialog-top", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(UserRound, { size: 13 }),
-          " EDITAR PERFIL"
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `profile-duo${isPro ? " has-pro" : ""}`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "profile-dialog", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "profile-dialog-top", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(UserRound, { size: 13 }),
+            " EDITAR PERFIL"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", type: "button", disabled: busy, onClick: onClose, "aria-label": "Fechar", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", type: "button", disabled: busy, onClick: onClose, "aria-label": "Fechar", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-scroll", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-card", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-dialog-banner", style: { background: banner }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-banner-swatches", "aria-label": "Cor da capa", children: PROFILE_BANNERS.map((option) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", title: option.name, "aria-label": option.name, className: banner === option.value ? "selected" : "", style: { background: option.value }, onClick: () => changeBanner(option.value) }, option.name)) }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-identity", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `profile-avatar-wrap ${avatar ? "has-avatar" : ""}`, children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "profile-dialog-avatar", type: "button", disabled: busy, title: "Clica para alterar a foto", "aria-label": "Alterar foto de perfil", onClick: () => fileInput.current?.click(), children: [
-                avatar ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: avatar, alt: "Foto de perfil" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (name.trim() || account.username).slice(0, 1).toUpperCase() }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "profile-avatar-overlay", children: "Alterar foto" })
-              ] }),
-              avatar && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-avatar-remove", type: "button", disabled: busy, title: "Remover foto", "aria-label": "Remover foto de perfil", onClick: () => {
-                setAvatar("");
-                setError("");
-              }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { ref: fileInput, className: "profile-file-input", type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", onChange: (e) => {
-                void chooseImage(e.currentTarget.files?.[0]);
-                e.currentTarget.value = "";
-              } })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { className: "profile-dialog-card-name", children: [
-              name.trim() || account.username,
-              " ",
-              account.account_id === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(OwnerCrownBadge, {})
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "profile-dialog-card-handle", children: [
-              "@",
-              account.username
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "profile-dialog-form", onSubmit: (e) => void submit(e), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-layout", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-main", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "NOME DE EXIBIÇÃO" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: name, onChange: (e) => setName(e.target.value), minLength: 2, maxLength: 40, required: true, placeholder: "Como queres aparecer?" })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "NOME DE UTILIZADOR" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: account.username, readOnly: true, "aria-readonly": "true" })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "SOBRE MIM" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { value: about, onChange: (e) => setAbout(e.target.value), maxLength: 190, placeholder: "Conta um pouco sobre ti…" })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker-head", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "INSIGNIAS CONQUISTADAS" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "automáticas" })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-scroll", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-card", style: bgStyle, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-dialog-banner", style: bannerStyle, children: !isPro && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-banner-swatches", "aria-label": "Cor da capa", children: PROFILE_BANNERS.map((option) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", title: option.name, "aria-label": option.name, className: banner === option.value ? "selected" : "", style: { background: option.value }, onClick: () => changeBanner(option.value) }, option.name)) }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-identity", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `profile-avatar-wrap ${avatar ? "has-avatar" : ""}`, style: { boxShadow: `0 0 0 3px ${accent}55` }, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "profile-dialog-avatar", type: "button", disabled: busy, title: "Clica para alterar a foto", "aria-label": "Alterar foto de perfil", onClick: () => fileInput.current?.click(), children: [
+                  avatar ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: avatar, alt: "Foto de perfil" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (name.trim() || account.username).slice(0, 1).toUpperCase() }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "profile-avatar-overlay", children: "Alterar foto" })
                 ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: account.account_id, role: account.role, cargo: account.cargo, isPro: account.is_pro, badges: account.badges, collectorTier: tier })
-              ] })
-            ] }),
-            isPro && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-panel", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker-head", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PRO · PERSONALIZAÇÃO" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "ativo" })
+                avatar && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-avatar-remove", type: "button", disabled: busy, title: "Remover foto", "aria-label": "Remover foto de perfil", onClick: () => {
+                  setAvatar("");
+                  setError("");
+                }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("input", { ref: fileInput, className: "profile-file-input", type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", onChange: (e) => {
+                  void chooseImage(e.currentTarget.files?.[0]);
+                  e.currentTarget.value = "";
+                } })
               ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-banner-preview", style: banner ? { backgroundImage: `url(${banner})` } : { background: accent }, onClick: () => {
-                  if (!busy) document.getElementById("pxgg-banner-file")?.click();
-                }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: banner ? "CLICA PARA TROCAR" : "CLICA PARA ADICIONAR BANNER" }) }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "pxgg-banner-file", type: "file", accept: "image/*", style: { display: "none" }, onChange: (e) => {
-                  const f = e.target.files?.[0];
-                  if (!f) return;
-                  if (!f.type.startsWith("image/")) {
-                    setError("Escolhe um ficheiro de imagem.");
-                    e.target.value = "";
-                    return;
-                  }
-                  if (f.size > 10 * 1024 * 1024) {
-                    setError("A imagem tem de ter no máximo 10 MB.");
-                    e.target.value = "";
-                    return;
-                  }
-                  const src = URL.createObjectURL(f);
-                  const img = new Image();
-                  img.onload = () => {
-                    if (img.naturalWidth < 540 || img.naturalHeight < 180) {
-                      URL.revokeObjectURL(src);
-                      setError("A imagem tem de ter pelo menos 540×180.");
-                      e.target.value = "";
-                      return;
-                    }
-                    setBannerCropSource(src);
-                  };
-                  img.onerror = () => {
-                    URL.revokeObjectURL(src);
-                    setError("Não foi possível abrir a imagem.");
-                    e.target.value = "";
-                  };
-                  img.src = src;
-                  e.target.value = "";
-                }, disabled: busy }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner-actions", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "secondary-button", onClick: () => setBanner(""), disabled: busy || !banner, children: "Remover" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "GIF/PNG/JPG até 10 MB. Proporção 3:1." })
-                ] })
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { className: "profile-dialog-card-name", style: { ...fontStyle, color: accent }, children: [
+                name.trim() || account.username,
+                " ",
+                account.account_id === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(OwnerCrownBadge, {})
               ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "COR DE DESTAQUE" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", value: accent, onChange: (e) => setAccent(e.target.value) })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-swatches", children: ["#a855f7", "#06b6d4", "#10b981", "#f59e0b", "#f43f5e", "#e2e8f0", "#ffffff"].map((color) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: accent === color ? "selected" : "", style: { background: color }, onClick: () => setAccent(color), "aria-label": `Cor ${color}` }, color)) }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "COR DE FUNDO (1 ou 2 camadas)" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 8, alignItems: "center" }, children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", value: profileBg.split(",")[0] || "#1a1728", onChange: (e) => {
-                    const parts = profileBg.split(",");
-                    parts[0] = e.target.value;
-                    setProfileBg(parts.join(","));
-                  } }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "secondary-button", onClick: () => setBgLayers((l) => l === 1 ? 2 : 1), children: bgLayers === 1 ? "Adicionar 2.ª cor" : "Usar 1 cor" }),
-                  bgLayers === 2 && /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", value: profileBg.split(",")[1] || "#0f0e1a", onChange: (e) => {
-                    const parts = profileBg.split(",");
-                    if (parts.length < 2) parts.push(e.target.value);
-                    else parts[1] = e.target.value;
-                    setProfileBg(parts.join(","));
-                  } })
-                ] })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "ESTILO DE LETRA" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("select", { value: profileFont, onChange: (e) => setProfileFont(e.target.value), children: ["Inter", "Poppins", "Montserrat", "Roboto", "Playfair Display", "JetBrains Mono"].map((f) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: f, children: f }, f)) })
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "profile-dialog-card-handle", children: [
+                "@",
+                account.username
               ] })
             ] })
           ] }),
-          error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-dialog-error", role: "alert", children: error }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "profile-dialog-footer", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", disabled: busy, onClick: onClose, children: "Cancelar" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-save-button", type: "submit", disabled: busy, children: busy ? "A guardar…" : "Guardar alterações" })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "profile-dialog-form", onSubmit: (e) => void submit(e), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "NOME DE EXIBIÇÃO" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: name, onChange: (e) => setName(e.target.value), minLength: 2, maxLength: 40, required: true, placeholder: "Como queres aparecer?" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "NOME DE UTILIZADOR" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: account.username, readOnly: true, "aria-readonly": "true" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "SOBRE MIM" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { value: about, onChange: (e) => setAbout(e.target.value), maxLength: 190, placeholder: "Conta um pouco sobre ti…" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker-head", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "INSIGNIAS CONQUISTADAS" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "automáticas" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: account.account_id, role: account.role, cargo: account.cargo, isPro: account.is_pro, badges: account.badges, collectorTier: tier })
+            ] }),
+            !isPro && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-pro-locked", children: "O PRO desbloqueia banner, cor de fundo e estilo de letra." }),
+            error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-dialog-error", role: "alert", children: error }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "profile-dialog-footer", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", disabled: busy, onClick: onClose, children: "Cancelar" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-save-button", type: "submit", disabled: busy, children: busy ? "A guardar…" : "Guardar alterações" })
+            ] })
           ] })
+        ] })
+      ] }),
+      isPro && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pro-dialog", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "pro-dialog-top", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 13 }),
+            " PXGG PRO"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pro-dialog-tag", children: "PERSONALIZAÇÃO" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pro-dialog-body", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-banner-preview", style: bannerStyle, onClick: () => {
+              if (!busy) document.getElementById("pxgg-banner-file")?.click();
+            }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: banner ? "CLICA PARA TROCAR" : "CLICA PARA ADICIONAR BANNER" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "pxgg-banner-file", type: "file", accept: "image/*", style: { display: "none" }, onChange: (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              if (!f.type.startsWith("image/")) {
+                setError("Escolhe um ficheiro de imagem.");
+                e.target.value = "";
+                return;
+              }
+              if (f.size > 10 * 1024 * 1024) {
+                setError("A imagem tem de ter no máximo 10 MB.");
+                e.target.value = "";
+                return;
+              }
+              const src = URL.createObjectURL(f);
+              const img = new Image();
+              img.onload = () => {
+                if (img.naturalWidth < 540 || img.naturalHeight < 180) {
+                  URL.revokeObjectURL(src);
+                  setError("A imagem tem de ter pelo menos 540×180.");
+                  e.target.value = "";
+                  return;
+                }
+                setBannerCropSource(src);
+              };
+              img.onerror = () => {
+                URL.revokeObjectURL(src);
+                setError("Não foi possível abrir a imagem.");
+                e.target.value = "";
+              };
+              img.src = src;
+              e.target.value = "";
+            }, disabled: busy }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner-actions", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "secondary-button", onClick: () => setBanner(""), disabled: busy || !banner, children: "Remover banner" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "GIF/PNG/JPG até 10 MB. Proporção 3:1." })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-block", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "profile-pro-label", children: "COR DE DESTAQUE" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-swatches", children: [
+              ["#a855f7", "#06b6d4", "#10b981", "#f59e0b", "#f43f5e", "#e2e8f0", "#ffffff"].map((color) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: accent === color ? "selected" : "", style: { background: color }, onClick: () => setAccent(color), "aria-label": `Cor ${color}` }, color)),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", value: accent, onChange: (e) => setAccent(e.target.value), className: "profile-pro-color" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-block", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "profile-pro-label", children: "COR DE FUNDO (1 ou 2 camadas)" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-bgrow", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", value: profileBg.split(",")[0] || "#1a1728", onChange: (e) => {
+                const parts = profileBg.split(",");
+                parts[0] = e.target.value;
+                setProfileBg(parts.join(","));
+              } }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "secondary-button", onClick: () => setBgLayers((l) => l === 1 ? 2 : 1), children: bgLayers === 1 ? "Adicionar 2.ª cor" : "Usar 1 cor" }),
+              bgLayers === 2 && /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "color", value: profileBg.split(",")[1] || "#0f0e1a", onChange: (e) => {
+                const parts = profileBg.split(",");
+                if (parts.length < 2) parts.push(e.target.value);
+                else parts[1] = e.target.value;
+                setProfileBg(parts.join(","));
+              } })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-bgpreview", style: bgStyle })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-block", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "profile-pro-label", children: "ESTILO DE LETRA" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("select", { className: "profile-pro-select", value: profileFont, onChange: (e) => setProfileFont(e.target.value), children: ["Inter", "Poppins", "Montserrat", "Roboto", "Playfair Display", "JetBrains Mono"].map((f) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: f, children: f }, f)) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-namepreview", style: { ...fontStyle, color: accent }, children: name.trim() || account.username })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "profile-save-button pro-save", disabled: busy, onClick: () => {
+            const fake = { preventDefault() {
+            } };
+            void submit(fake);
+          }, children: busy ? "A guardar…" : "Guardar PRO" })
         ] })
       ] })
     ] }),

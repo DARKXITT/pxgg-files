@@ -6971,3 +6971,33 @@ body { font-feature-settings: 'ss01' 1, 'cv01' 1; text-rendering: optimizeLegibi
 }
 .public-profile-dialog{ background: var(--profile-bg, #1a1728); font-family: var(--profile-font, inherit); }
 .public-profile-dialog .public-profile-name{ font-family: var(--profile-font, inherit); }
+/* ===== Duas janelas: Perfil + PRO ===== */
+.profile-dialog-backdrop{ position:fixed; inset:0; z-index:9000; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(6,5,12,.72); backdrop-filter:blur(6px); overflow:auto; }
+.profile-duo{ display:flex; gap:20px; align-items:flex-start; justify-content:center; width:100%; max-width:980px; }
+.profile-duo .profile-dialog{ flex:0 1 520px; }
+.pro-dialog{
+  flex:0 0 340px; background:linear-gradient(165deg, rgba(28,26,44,.98), rgba(14,13,24,.98));
+  border:1px solid rgba(168,85,247,.28); border-radius:20px; overflow:hidden;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(168,85,247,.08);
+  display:flex; flex-direction:column; max-height:min(680px,92vh);
+}
+.pro-dialog-top{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid rgba(148,163,184,.12); }
+.pro-dialog-top .eyebrow{ display:inline-flex; align-items:center; gap:6px; font-size:11px; letter-spacing:.08em; color:#c4b5fd; }
+.pro-dialog-tag{ font-size:10px; letter-spacing:.1em; color:#8b8699; }
+.pro-dialog-body{ padding:16px; display:flex; flex-direction:column; gap:16px; overflow:auto; }
+.profile-pro-block{ display:flex; flex-direction:column; gap:8px; }
+.profile-pro-label{ font-size:10.5px; letter-spacing:.06em; color:#9c98ad; font-weight:700; }
+.profile-pro-bgrow{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.profile-pro-bgrow input[type=color]{ width:34px; height:34px; border:none; background:none; cursor:pointer; }
+.profile-pro-bgpreview{ height:44px; border-radius:10px; border:1px solid rgba(148,163,184,.18); }
+.profile-pro-select{ width:100%; padding:10px 12px; border-radius:10px; background:rgba(12,11,20,.85); border:1px solid rgba(148,163,184,.18); color:#e7e5ee; }
+.profile-pro-namepreview{ font-size:22px; font-weight:800; padding:8px 0; }
+.profile-pro-swatches{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.profile-pro-swatches button{ width:26px; height:26px; border-radius:50%; border:2px solid transparent; cursor:pointer; }
+.profile-pro-swatches button.selected{ border-color:#f1eefb; box-shadow:0 0 0 2px rgba(168,85,247,.5); }
+.profile-pro-color{ width:30px; height:30px; border:none; background:none; cursor:pointer; }
+.pro-save{ margin-top:4px; }
+@media (max-width:900px){
+  .profile-duo{ flex-direction:column; align-items:stretch; max-width:520px; }
+  .pro-dialog{ flex:1 1 auto; }
+}
