@@ -27986,13 +27986,14 @@ async function rest(table, query, token) {
 }
 async function getAppAccount(session) {
   const base = "account_id,auth_user_id,username,role,authorized";
-  const withProfile = `${base},display_name,avatar_url`;
+  const withProfile = `${base},display_name,avatar_url,bio,badges`;
   const withBoth = `${withProfile},can_access_pxgg_agent,agent_access`;
   const withExisting = `${withProfile},can_access_pxgg_agent`;
+  const withoutProfileExtras = `${base},display_name,avatar_url`;
   const filter = `auth_user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`;
   let rows = null;
   let lastError;
-  for (const fields of [withBoth, withExisting, withProfile, base]) {
+  for (const fields of [withBoth, withExisting, withProfile, withoutProfileExtras, base]) {
     try {
       rows = await rest("app_accounts", `select=${fields}&${filter}`, session.access_token);
       break;
@@ -28022,11 +28023,16 @@ async function respondFriendRequest(session, requestId, accept) {
 async function removeFriend(session, authUserId) {
   await rpc("pxgg_remove_friend", { p_other: authUserId }, session);
 }
-async function updateAppProfile(session, displayName, avatarUrl) {
+async function updateAppProfile(session, displayName, avatarUrl, extra) {
+  const payload = { display_name: displayName.trim(), avatar_url: avatarUrl };
+  if (extra) {
+    payload.bio = (extra.bio ?? "").trim() ? (extra.bio ?? "").trim() : null;
+    payload.badges = Array.isArray(extra.badges) ? extra.badges.slice(0, 6) : [];
+  }
   const response = await fetch(`${projectUrl}/rest/v1/app_accounts?auth_user_id=eq.${encodeURIComponent(session.user.id)}`, {
     method: "PATCH",
     headers: { apikey: anonKey, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json", Prefer: "return=representation" },
-    body: JSON.stringify({ display_name: displayName.trim(), avatar_url: avatarUrl })
+    body: JSON.stringify(payload)
   });
   const rows = await readResponse(response);
   if (!rows[0]) throw new Error("O perfil não foi atualizado. Confirma a migration e as políticas de perfil no site.");
@@ -28551,6 +28557,25 @@ const Eye = createLucideIcon("Eye", [
     }
   ],
   ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const Gamepad2 = createLucideIcon("Gamepad2", [
+  ["line", { x1: "6", x2: "10", y1: "11", y2: "11", key: "1gktln" }],
+  ["line", { x1: "8", x2: "8", y1: "9", y2: "13", key: "qnk9ow" }],
+  ["line", { x1: "15", x2: "15.01", y1: "12", y2: "12", key: "krot7o" }],
+  ["line", { x1: "18", x2: "18.01", y1: "10", y2: "10", key: "1lcuu1" }],
+  [
+    "path",
+    {
+      d: "M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z",
+      key: "mfqc10"
+    }
+  ]
 ]);
 /**
  * @license lucide-react v0.468.0 - ISC
@@ -29500,9 +29525,9 @@ function App() {
     if (!session) throw new Error("Inicia sessão para comentar.");
     await addCatalogComment(session, item.categoryId, item.id, body);
   };
-  const saveProfile = async (displayName, avatarUrl) => {
+  const saveProfile = async (displayName, avatarUrl, extra) => {
     if (!session) throw new Error("Inicia sessão para editar o perfil.");
-    setAccount(await updateAppProfile(session, displayName, avatarUrl));
+    setAccount(await updateAppProfile(session, displayName, avatarUrl, extra));
   };
   const activeDownloads = downloads.filter((d) => d.status === "downloading" || d.status === "paused");
   const overallProgress = activeDownloads.length ? activeDownloads.reduce((sum, d) => sum + d.percent, 0) / activeDownloads.length : 0;
@@ -30937,6 +30962,36 @@ function CatalogFeedbackDialog({ item, session, account, summary, onClose, onCom
     error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-error", role: "alert", children: error })
   ] }) }), document.body);
 }
+const BADGE_CATALOG = [
+  { id: "gamer", label: "Gamer", hint: "Vive dentro do jogo", icon: Gamepad2, tone: "violet" },
+  { id: "cinefilo", label: "Cinéfilo", hint: "Maratona de filmes", icon: Clapperboard, tone: "rose" },
+  { id: "modder", label: "Modder", hint: "Modifica tudo", icon: Wrench, tone: "emerald" },
+  { id: "dev", label: "Programador", hint: "Vive no código", icon: CodeXml, tone: "cyan" },
+  { id: "agent", label: "PXGG Agent", hint: "Usa o agente oficial", icon: Bot, tone: "violet" },
+  { id: "colecionador", label: "Colecionador", hint: "Junta tudo", icon: Boxes, tone: "amber" },
+  { id: "ajudante", label: "Ajudante", hint: "Ajuda a comunidade", icon: Users, tone: "emerald" },
+  { id: "speedrun", label: "Speedrun", hint: "Sempre com pressa", icon: Zap, tone: "amber" },
+  { id: "veterano", label: "Veterano", hint: "Já cá anda há tempo", icon: Sparkles, tone: "slate" },
+  { id: "pro", label: "Pro", hint: "Nível alto", icon: ShieldCheck, tone: "cyan" }
+];
+const BADGE_BY_ID = new Map(BADGE_CATALOG.map((badge) => [badge.id, badge]));
+function BadgeChip({ badge, size = 0 }) {
+  const Icon2 = badge.icon;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: `pxgg-badge tone-${badge.tone}${size ? " compact" : ""}`, title: badge.hint, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: size || 13 }),
+    !size && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: badge.label })
+  ] });
+}
+function ProfileBadges({ accountId, role, badges, compact = false }) {
+  const chosen = (badges ?? []).map((id) => BADGE_BY_ID.get(id)).filter((badge) => Boolean(badge));
+  const automatic = [];
+  if (accountId === 1) automatic.push({ id: "fundador", label: "Fundador", hint: "Criou o PXGG Hub", icon: Crown, tone: "amber" });
+  if (role === "admin" && accountId !== 1) automatic.push({ id: "admin", label: "Admin", hint: "Administra a comunidade", icon: ShieldCheck, tone: "rose" });
+  const all = [...automatic, ...chosen];
+  if (!all.length) return null;
+  if (compact) return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pxgg-badge-row compact", children: all.slice(0, 3).map((badge) => /* @__PURE__ */ jsxRuntimeExports.jsx(BadgeChip, { badge, size: 12 }, badge.id)) });
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pxgg-badge-row", children: all.map((badge) => /* @__PURE__ */ jsxRuntimeExports.jsx(BadgeChip, { badge }, badge.id)) });
+}
 function CommunityView({ session, account, query, onNotice, onPendingChange, onFriendsChange }) {
   const [profiles, setProfiles] = reactExports.useState([]);
   const [requests, setRequests] = reactExports.useState([]);
@@ -30944,6 +30999,7 @@ function CommunityView({ session, account, query, onNotice, onPendingChange, onF
   const [loading, setLoading] = reactExports.useState(true);
   const [busyId, setBusyId] = reactExports.useState("");
   const [error, setError] = reactExports.useState("");
+  const [openProfile, setOpenProfile] = reactExports.useState(null);
   const load = reactExports.useCallback(async () => {
     setLoading(true);
     setError("");
@@ -31089,29 +31145,112 @@ function CommunityView({ session, account, query, onNotice, onPendingChange, onF
         /* @__PURE__ */ jsxRuntimeExports.jsx(Clock, { size: 13 }),
         " Aguarda resposta"
       ] })
-    ] }, request.request_id)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-empty", children: "Sem pedidos pendentes." }) : visible.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-grid", children: visible.map((profile) => /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "community-card", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-avatar", children: profile.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: profile.avatar_url, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (profile.display_name || profile.username).slice(0, 1).toUpperCase() }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { className: "community-name", children: [
-        profile.display_name || profile.username,
-        profile.account_id === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(OwnerCrownBadge, {})
+    ] }, request.request_id)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-empty", children: "Sem pedidos pendentes." }) : visible.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-grid", children: visible.map((profile) => /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: `community-card community-card-clickable${openProfile?.auth_user_id === profile.auth_user_id ? " is-open" : ""}`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "community-card-identity", type: "button", onClick: () => setOpenProfile(profile), "aria-label": `Ver perfil de ${profile.display_name || profile.username}`, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-avatar", children: profile.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: profile.avatar_url, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (profile.display_name || profile.username).slice(0, 1).toUpperCase() }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { className: "community-name", children: [
+          profile.display_name || profile.username,
+          profile.account_id === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(OwnerCrownBadge, {})
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "community-handle", children: [
+          "@",
+          profile.username
+        ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "community-handle", children: [
-        "@",
-        profile.username
-      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: profile.account_id, role: profile.role, badges: profile.badges, compact: true }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "community-role", children: [
         profile.role === "admin" ? "Administrador" : "Membro",
         " · ID ",
         profile.account_id
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-actions", children: profileActions(profile) })
+      profile.bio && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "community-bio-preview", children: profile.bio }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "community-actions", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "community-view-button", type: "button", onClick: () => setOpenProfile(profile), children: "Ver perfil" }),
+        profileActions(profile)
+      ] })
     ] }, profile.auth_user_id)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-empty", children: term ? "Nenhum membro corresponde à pesquisa." : "Ainda não há outros membros registados." }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "community-footnote", children: [
       "Só aparecem contas registadas no PXGG Hub. A tua conta (",
       account.display_name || account.username,
       ") não aparece nesta lista."
-    ] })
+    ] }),
+    openProfile && /* @__PURE__ */ jsxRuntimeExports.jsx(PublicProfileDialog, { profile: profiles.find((person) => person.auth_user_id === openProfile.auth_user_id) ?? openProfile, onClose: () => setOpenProfile(null), actions: profileActions(profiles.find((person) => person.auth_user_id === openProfile.auth_user_id) ?? openProfile) })
   ] });
+}
+function PublicProfileDialog({ profile, onClose, actions }) {
+  reactExports.useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+  const display = profile.display_name || profile.username;
+  const since = new Date(profile.created_at).toLocaleDateString("pt-PT", { day: "2-digit", month: "long", year: "numeric" });
+  const friendship = profile.friendship_status === "friend" ? "Amigos" : profile.friendship_status === "pending_incoming" ? "Pedido recebido" : profile.friendship_status === "pending_outgoing" ? "Pedido enviado" : "Sem ligação";
+  return reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "public-profile-backdrop", role: "dialog", "aria-modal": "true", "aria-label": `Perfil de ${display}`, onMouseDown: (e) => {
+    if (e.target === e.currentTarget) onClose();
+  }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: `public-profile-dialog role-${profile.role}`, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-banner", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "public-profile-glow", "aria-hidden": "true" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "public-profile-close", type: "button", onClick: onClose, "aria-label": "Fechar perfil", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "public-profile-tag", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(UserRound, { size: 12 }),
+        " PERFIL PÚBLICO"
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-identity", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `public-profile-avatar${profile.avatar_url ? " has-image" : ""}`, children: [
+        profile.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: profile.avatar_url, alt: `Foto de ${display}` }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: display.slice(0, 1).toUpperCase() }),
+        profile.account_id === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "public-profile-crown", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 15 }) })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-headings", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { children: [
+          display,
+          profile.account_id === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(OwnerCrownBadge, {})
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "public-profile-handle", children: [
+          "@",
+          profile.username
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `public-profile-role-pill ${profile.role}`, children: profile.role === "admin" ? "Administrador" : "Membro" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-body", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: profile.account_id, role: profile.role, badges: profile.badges }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-about", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "public-profile-label", children: "SOBRE MIM" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: profile.bio?.trim() || "Este membro ainda não escreveu nenhuma descrição." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-meta", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "ID" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: profile.account_id })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Função" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: profile.role === "admin" ? "Administrador" : "Membro" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Na comunidade desde" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: since })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Estado" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: friendship })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "public-profile-footer", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "public-profile-foot-note", children: "Perfis só entre membros registados no PXGG Hub." }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "public-profile-actions", children: actions })
+    ] })
+  ] }) }), document.body);
 }
 const PROFILE_BANNERS = [
   { name: "Azul Discord", value: "linear-gradient(120deg, #5865f2, #8892f8 55%, #404eed)" },
@@ -31125,13 +31264,14 @@ function ProfileDialog({ session, account, onClose, onSave }) {
   const key = `pxgg.profile.${account.account_id}`;
   const [name, setName] = reactExports.useState(account.display_name || account.username);
   const [avatar, setAvatar] = reactExports.useState(account.avatar_url || "");
-  const [about, setAbout] = reactExports.useState(() => {
+  const [about, setAbout] = reactExports.useState(() => account.bio ?? (() => {
     try {
       return localStorage.getItem(`${key}.about`) || "";
     } catch {
       return "";
     }
-  });
+  })());
+  const [badges, setBadges] = reactExports.useState(() => Array.isArray(account.badges) ? account.badges : []);
   const [banner, setBanner] = reactExports.useState(() => {
     try {
       return localStorage.getItem(`${key}.banner`) || PROFILE_BANNERS[0].value;
@@ -31193,7 +31333,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     try {
       const url = await uploadProfileAvatar(session, file);
       setAvatar(url);
-      if (name.trim().length >= 2) await onSave(name.trim(), url);
+      if (name.trim().length >= 2) await onSave(name.trim(), url, { bio: about.trim() || null, badges });
       closeCrop();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -31223,7 +31363,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     setBusy(true);
     setError("");
     try {
-      await onSave(name.trim(), avatar.trim() || null);
+      await onSave(name.trim(), avatar.trim() || null, { bio: about.trim() || null, badges });
       try {
         localStorage.setItem(`${key}.about`, about.trim());
         localStorage.setItem(`${key}.banner`, banner);
@@ -31289,15 +31429,25 @@ function ProfileDialog({ session, account, onClose, onSave }) {
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "SOBRE MIM" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { value: about, onChange: (e) => setAbout(e.target.value), maxLength: 190, placeholder: "Conta um pouco sobre ti…" })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-meta", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-              "ID ",
-              account.account_id
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker-head", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "INSIGNIAS" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+                badges.length,
+                "/6 escolhidas"
+              ] })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: account.role === "admin" ? "Administrador" : "Membro" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-              about.length,
-              "/190"
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-badge-picker-grid", children: BADGE_CATALOG.map((option) => {
+              const selected = badges.includes(option.id);
+              const Icon2 = option.icon;
+              return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: `profile-badge-option tone-${option.tone}${selected ? " selected" : ""}`, onClick: () => setBadges((current) => selected ? current.filter((id) => id !== option.id) : current.length >= 6 ? current : [...current, option.id]), title: option.hint, "aria-pressed": selected, children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 14 }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: option.label })
+              ] }, option.id);
+            }) }),
+            badges.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-preview", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PRÉ-VISUALIZAÇÃO" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: account.account_id, role: account.role, badges })
             ] })
           ] }),
           error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-dialog-error", role: "alert", children: error }),
