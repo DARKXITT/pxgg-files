@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Poppins:wght@400;600;800&family=Montserrat:wght@400;600;800&family=Roboto:wght@400;700;900&family=Playfair+Display:wght@600;800&family=JetBrains+Mono:wght@400;700&display=swap');
 
 :root{--ease-premium:cubic-bezier(.2,.75,.25,1);--motion-fast:180ms;--motion-medium:420ms}html{min-width:0;scroll-behavior:smooth}body{min-width:0}
 
@@ -6717,6 +6717,7 @@ html[data-appearance="light"] .community-icon-button { color: #b4232c; }
 }
 
 .sidebar-friends-link:hover { border-color: var(--theme-accent, #7958ff); }
+
 /* ==========================================================================
    PXGG Hub · Camada de acabamento (polish) + perfis públicos
    ========================================================================== */
@@ -7001,3 +7002,12 @@ body { font-feature-settings: 'ss01' 1, 'cv01' 1; text-rendering: optimizeLegibi
   .profile-duo{ flex-direction:column; align-items:stretch; max-width:520px; }
   .pro-dialog{ flex:1 1 auto; }
 }
+
+/* ===== PRO · correções de fundo, avatar e fonte ===== */
+.profile-dialog { background: transparent; }
+.profile-dialog-scroll { background: transparent; }
+.profile-dialog-card { background: transparent; border-color: rgba(255,255,255,.08); }
+.profile-dialog-avatar { border-color: transparent; box-shadow: none; }
+.profile-avatar-wrap { box-shadow: none; }
+.profile-dialog-card-name { font-family: inherit; }
+.profile-dialog-card-name, .profile-dialog-card-handle { color: inherit; }

@@ -31595,7 +31595,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     if (e.target === e.currentTarget && !busy) onClose();
   }, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `profile-duo${isPro ? " has-pro" : ""}`, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "profile-dialog", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "profile-dialog", style: { ...bgStyle, ...fontStyle, borderRadius: 18, overflow: "hidden" }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "profile-dialog-top", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(UserRound, { size: 13 }),
@@ -31607,7 +31607,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-card", style: bgStyle, children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-dialog-banner", style: bannerStyle, children: !isPro && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-banner-swatches", "aria-label": "Cor da capa", children: PROFILE_BANNERS.map((option) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", title: option.name, "aria-label": option.name, className: banner === option.value ? "selected" : "", style: { background: option.value }, onClick: () => changeBanner(option.value) }, option.name)) }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-identity", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `profile-avatar-wrap ${avatar ? "has-avatar" : ""}`, style: { boxShadow: `0 0 0 3px ${accent}55` }, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `profile-avatar-wrap ${avatar ? "has-avatar" : ""}`, children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "profile-dialog-avatar", type: "button", disabled: busy, title: "Clica para alterar a foto", "aria-label": "Alterar foto de perfil", onClick: () => fileInput.current?.click(), children: [
                   avatar ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: avatar, alt: "Foto de perfil" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (name.trim() || account.username).slice(0, 1).toUpperCase() }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "profile-avatar-overlay", children: "Alterar foto" })
