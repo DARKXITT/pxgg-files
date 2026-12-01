@@ -6757,6 +6757,101 @@ html[data-appearance="light"] .community-icon-button { color: #b4232c; }
 
 .sidebar-friends-link:hover { border-color: var(--theme-accent, #7958ff); }
 
+
+/* ===== Perfil � remover contorno externo ===== */
+.profile-dialog,
+.public-profile-dialog {
+  border: none !important;
+}
+.profile-dialog {
+  box-shadow: 0 30px 90px rgba(0,0,0,.55) !important;
+}
+
+/* ===== Defini��es � layout mais limpo ===== */
+.settings-section { margin-top: 30px; }
+.settings-section-heading { align-items: flex-start; gap: 18px; margin-bottom: 16px; }
+.settings-section-heading h2 {
+  margin: 6px 0 5px;
+  color: #f2f3f5 !important;
+  font: 600 20px var(--display);
+  letter-spacing: -.4px;
+}
+.settings-section-heading p {
+  max-width: 640px;
+  color: #949ba4 !important;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.settings-panel {
+  border: 1px solid rgba(255,255,255,.07) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(160deg, rgba(34,35,42,.96), rgba(22,23,28,.98)) !important;
+  box-shadow: 0 18px 50px rgba(0,0,0,.28) !important;
+  overflow: hidden;
+}
+.settings-row {
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.055) !important;
+  background: transparent !important;
+}
+.settings-row:last-child { border-bottom: 0 !important; }
+.settings-row strong { color: #f2f3f5 !important; font-size: 13px; }
+.settings-row p { color: #949ba4 !important; font-size: 11px; line-height: 1.5; }
+.settings-row select,
+.settings-row input:not([type=checkbox]) {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid rgba(255,255,255,.1) !important;
+  border-radius: 8px !important;
+  background: rgba(12,13,17,.72) !important;
+  color: #f2f3f5 !important;
+}
+.optimize-row {
+  background: radial-gradient(ellipse at 100% 0, rgba(121,88,255,.12), transparent 55%), rgba(28,27,38,.7) !important;
+}
+
+/* ===== Transfer�ncias � layout mais limpo ===== */
+.downloads-page { padding: 24px 0 32px; }
+.download-feature {
+  border: 1px solid rgba(255,255,255,.08) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg,#1b2b33,#142027 60%,#101820) !important;
+  box-shadow: 0 18px 50px rgba(0,0,0,.35) !important;
+}
+.download-summary {
+  border: 1px solid rgba(255,255,255,.07) !important;
+  border-radius: 18px !important;
+  background: radial-gradient(ellipse at 15% 0, rgba(121,88,255,.12), transparent 50%), linear-gradient(135deg,#191722,#111116 68%) !important;
+  box-shadow: 0 18px 50px rgba(0,0,0,.28) !important;
+}
+.download-group { margin-top: 28px; }
+.download-group-heading h3 {
+  color: #f2f3f5 !important;
+  font: 600 14px var(--display);
+}
+.download-library-row {
+  min-height: 84px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255,255,255,.06) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, rgba(33,34,41,.95), rgba(24,25,31,.98)) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.download-library-row:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255,255,255,.12) !important;
+  background: linear-gradient(180deg, rgba(38,39,47,.98), rgba(27,28,35,.99)) !important;
+}
+.download-library-title strong { color: #f2f3f5; font-size: 13px; }
+.download-library-meta { color: #949ba4 !important; font-size: 10px; }
+.download-library-icon {
+  border-radius: 10px !important;
+  background: rgba(121,88,255,.12) !important;
+  border: 1px solid rgba(121,88,255,.2) !important;
+}
+
 /* ==========================================================================
    PXGG Hub · Camada de acabamento (polish) + perfis públicos
    ========================================================================== */
