@@ -31385,7 +31385,11 @@ function PublicProfileDialog({ session, profile, onClose, actions }) {
     if (e.target === e.currentTarget) onClose();
   }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: `public-profile-dialog role-${profile.role}`, style: {
     ...profile.is_pro && profile.profile_accent ? { "--profile-accent": profile.profile_accent } : {},
-    ...profile.is_pro && profile.profile_bg ? { "--profile-bg": profile.profile_bg.includes(",") ? `linear-gradient(135deg, ${profile.profile_bg})` : `${profile.profile_bg}` } : {},
+    ...profile.is_pro && profile.profile_bg ? { "--profile-bg": (() => {
+      const raw = profile.profile_bg;
+      const [dir, colors] = raw.includes("|") ? raw.split("|") : ["135", raw];
+      return colors.includes(",") ? `linear-gradient(${dir}deg, ${colors})` : colors;
+    })() } : {},
     ...profile.is_pro && profile.profile_font ? { "--profile-font": profile.profile_font } : {}
   }, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-banner", style: profile.is_pro && profile.profile_banner ? /^(https?:|data:|blob:)/.test(profile.profile_banner) ? { backgroundImage: `url(${profile.profile_banner})`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" } : { background: profile.profile_banner } : void 0, children: [
@@ -31472,7 +31476,9 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     }
   })());
   const [accent, setAccent] = reactExports.useState(() => account.profile_accent || "#a855f7");
-  const [profileBg, setProfileBg] = reactExports.useState(() => account.profile_bg || "#2b2d31,#1e1f22");
+  const __rawBg = account.profile_bg || "#2b2d31,#1e1f22";
+  const [bgDir, setBgDir] = reactExports.useState(() => __rawBg.includes("|") ? __rawBg.split("|")[0] : "135");
+  const [profileBg, setProfileBg] = reactExports.useState(() => __rawBg.includes("|") ? __rawBg.split("|").slice(1).join("|") : __rawBg);
   const [bgLayers, setBgLayers] = reactExports.useState(() => (account.profile_bg || "").includes(",") ? 2 : 1);
   const [profileFont, setProfileFont] = reactExports.useState(() => account.profile_font || "Inter");
   reactExports.useEffect(() => {
@@ -31545,7 +31551,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     try {
       const url = await uploadProfileAvatar(session, file);
       setAvatar(url);
-      if (name.trim().length >= 2) await onSave(name.trim(), url, { bio: about.trim() || null, ...isPro ? { profile_banner: banner.trim() || null, profile_accent: accent, profile_bg: profileBg, profile_font: profileFont } : {} });
+      if (name.trim().length >= 2) await onSave(name.trim(), url, { bio: about.trim() || null, ...isPro ? { profile_banner: banner.trim() || null, profile_accent: accent, profile_bg: `${bgDir}|${profileBg}`, profile_font: profileFont } : {} });
       closeCrop();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -31575,7 +31581,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     setBusy(true);
     setError("");
     try {
-      await onSave(name.trim(), avatar.trim() || null, { bio: about.trim() || null, ...isPro ? { profile_banner: banner.trim() || null, profile_accent: accent, profile_bg: profileBg, profile_font: profileFont } : {} });
+      await onSave(name.trim(), avatar.trim() || null, { bio: about.trim() || null, ...isPro ? { profile_banner: banner.trim() || null, profile_accent: accent, profile_bg: `${bgDir}|${profileBg}`, profile_font: profileFont } : {} });
       try {
         localStorage.setItem(`${key}.about`, about.trim());
         localStorage.setItem(`${key}.banner`, banner);
@@ -31589,7 +31595,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     }
   }
   const bannerStyle = banner ? /^(https?:|data:|blob:)/.test(banner) ? { backgroundImage: `url(${banner})`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" } : { background: banner } : { background: accent };
-  const bgStyle = profileBg.includes(",") ? { background: `linear-gradient(135deg, ${profileBg})` } : { background: profileBg };
+  const bgStyle = profileBg.includes(",") ? { background: `linear-gradient(${bgDir}deg, ${profileBg})` } : { background: profileBg };
   const fontStyle = { fontFamily: `'${profileFont}', sans-serif` };
   return reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-dialog-backdrop", role: "dialog", "aria-modal": "true", "aria-label": "Editar perfil", onMouseDown: (e) => {
     if (e.target === e.currentTarget && !busy) onClose();
@@ -31722,6 +31728,11 @@ function ProfileDialog({ session, account, onClose, onSave }) {
                 setProfileBg(parts.join(","));
               } })
             ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "profile-pro-label", children: "DIREÇÃO DO FADE" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("select", { className: "profile-pro-select", value: bgDir, onChange: (e) => setBgDir(e.target.value), children: ["0", "45", "90", "135", "180", "225", "270", "315"].map((d) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: d, children: [
+              d,
+              "°"
+            ] }, d)) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "profile-pro-bgpreview", style: bgStyle })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-block", children: [
