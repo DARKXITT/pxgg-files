@@ -31621,11 +31621,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
                   e.currentTarget.value = "";
                 } })
               ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { className: "profile-dialog-card-name", style: { ...fontStyle, color: accent }, children: [
-                name.trim() || account.username,
-                " ",
-                account.account_id === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(OwnerCrownBadge, {})
-              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: "profile-dialog-card-name-input", value: name, onChange: (e) => setName(e.target.value), minLength: 2, maxLength: 40, required: true, placeholder: "Nome de exibição", style: { ...fontStyle, color: accent } }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "profile-dialog-card-handle", children: [
                 "@",
                 account.username
@@ -31633,14 +31629,6 @@ function ProfileDialog({ session, account, onClose, onSave }) {
             ] })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "profile-dialog-form", onSubmit: (e) => void submit(e), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "NOME DE EXIBIÇÃO" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: name, onChange: (e) => setName(e.target.value), minLength: 2, maxLength: 40, required: true, placeholder: "Como queres aparecer?" })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "NOME DE UTILIZADOR" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("input", { value: account.username, readOnly: true, "aria-readonly": "true" })
-            ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "SOBRE MIM" }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { value: about, onChange: (e) => setAbout(e.target.value), maxLength: 190, placeholder: "Conta um pouco sobre ti…" })

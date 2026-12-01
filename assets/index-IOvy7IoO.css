@@ -6144,9 +6144,9 @@ html[data-theme="christmas"] .quick-orb.active {
 
 .profile-dialog-card {
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, .3);
+  border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 8px;
-  background: #2b2d31;
+  background: transparent;
 }
 
 .profile-dialog-banner {
@@ -6193,7 +6193,7 @@ html[data-theme="christmas"] .quick-orb.active {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 6px solid #2b2d31;
+  border: 6px solid transparent;
   border-radius: 50%;
   background: #5865f2;
   color: #fff;
@@ -6252,6 +6252,17 @@ html[data-theme="christmas"] .quick-orb.active {
   color: #f2f3f5;
   font: 700 17px var(--display);
 }
+.profile-dialog-card-name-input {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f2f3f5;
+  font: 700 17px var(--display);
+  padding: 0;
+}
 
 .profile-dialog-card-handle { color: #b5bac1; font: 11px var(--mono); }
 
@@ -6263,10 +6274,10 @@ html[data-theme="christmas"] .quick-orb.active {
 .profile-field textarea {
   width: 100%;
   padding: 10px 11px;
-  border: 1px solid #1e1f22;
+  border: 1px solid rgba(255,255,255,.12);
   border-radius: 3px;
   outline: none;
-  background: #1e1f22;
+  background: transparent;
   color: #dbdee1;
   font: 12px 'Manrope', sans-serif;
 }
