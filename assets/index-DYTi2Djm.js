@@ -27846,8 +27846,8 @@ function shouldShowDeprecationWarning() {
   return parseInt(versionMatch[1], 10) <= 20;
 }
 if (shouldShowDeprecationWarning()) console.warn("⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715");
-const projectUrl = "https://wsfftxvfnzlbqbuxbmkk.supabase.co".replace(/\/$/, "");
-const anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndzZmZ0eHZmbnpsYnFidXhibWtrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NDg2MjMsImV4cCI6MjEwODQyNDYyM30.GW5kVxmkKP723Dh2IQLq8MZAFkJFbs_qiL0-96VpMBg";
+const projectUrl = "https://rsujhjupkhuinyzfdhoc.supabase.co".replace(/\/$/, "");
+const anonKey = "sb_publishable_dAcMgaTchlaGnRoyzu2IAg_8-dlQz22";
 function isSupabaseConfigured() {
   return Boolean(projectUrl && anonKey);
 }
