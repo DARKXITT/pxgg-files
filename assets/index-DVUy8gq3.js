@@ -28366,6 +28366,22 @@ const ArrowDownToLine = createLucideIcon("ArrowDownToLine", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
+const Bell = createLucideIcon("Bell", [
+  ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
+  [
+    "path",
+    {
+      d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+      key: "11g9vi"
+    }
+  ]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 const Bot = createLucideIcon("Bot", [
   ["path", { d: "M12 8V4H8", key: "hb8ula" }],
   ["rect", { width: "16", height: "12", x: "4", y: "8", rx: "2", key: "enze0r" }],
@@ -28609,6 +28625,21 @@ const Eye = createLucideIcon("Eye", [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
+const FolderOpen = createLucideIcon("FolderOpen", [
+  [
+    "path",
+    {
+      d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
+      key: "usdka0"
+    }
+  ]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 const Gamepad2 = createLucideIcon("Gamepad2", [
   ["line", { x1: "6", x2: "10", y1: "11", y2: "11", key: "1gktln" }],
   ["line", { x1: "8", x2: "8", y1: "9", y2: "13", key: "qnk9ow" }],
@@ -28811,6 +28842,28 @@ const Pause = createLucideIcon("Pause", [
  */
 const Play = createLucideIcon("Play", [
   ["polygon", { points: "6 3 20 12 6 21 6 3", key: "1oa8hb" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const Power = createLucideIcon("Power", [
+  ["path", { d: "M12 2v10", key: "mnfbl" }],
+  ["path", { d: "M18.4 6.6a9 9 0 1 1-12.77.04", key: "obofu9" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const RefreshCw = createLucideIcon("RefreshCw", [
+  ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+  ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+  ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+  ["path", { d: "M8 16H3v5", key: "1cv678" }]
 ]);
 /**
  * @license lucide-react v0.468.0 - ISC
@@ -31958,38 +32011,59 @@ function DownloadsPage({ downloads, onClearHistory }) {
   const failed = downloads.filter((d) => d.status === "error" || d.status === "cancelled");
   const finishedCount = completed.length + failed.length;
   const current = active.find((d) => d.status === "downloading") ?? active[0];
-  const renderRow = (d) => /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "download-library-row", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "download-library-icon", children: d.image ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: d.image, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 17 }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-library-main", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-library-title", children: [
+  const renderRow = (d) => /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-download-row", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-download-icon", children: d.image ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: d.image, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 18 }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-main", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-title", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: d.name }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `download-status status-${d.status}`, children: d.status === "downloading" ? "A transferir" : d.status === "paused" ? "Em pausa" : d.status === "completed" ? "Concluído" : d.status === "error" ? "Erro" : "Cancelado" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `px-download-status status-${d.status}`, children: d.status === "downloading" ? "A transferir" : d.status === "paused" ? "Em pausa" : d.status === "completed" ? "Concluído" : d.status === "error" ? "Erro" : "Cancelado" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "download-library-meta", children: d.status === "downloading" ? `${formatBytes(d.speed)}/s · ${formatBytes(d.received)} de ${d.total ? formatBytes(d.total) : "—"}` : d.status === "completed" ? d.path ?? "Ficheiro guardado" : d.message ?? `${formatBytes(d.received)} transferidos` }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "download-library-progress", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: `progress-${d.status}`, style: { width: `${d.percent}%` } }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-download-meta", children: d.status === "downloading" ? `${formatBytes(d.speed)}/s · ${formatBytes(d.received)} de ${d.total ? formatBytes(d.total) : "—"}` : d.status === "completed" ? d.path ?? "Ficheiro guardado" : d.message ?? `${formatBytes(d.received)} transferidos` }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-download-progress", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: `progress-${d.status}`, style: { width: `${d.percent}%` } }) })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-library-percent", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-percent", children: [
       Math.round(d.percent),
       "%"
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-library-actions", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-actions", children: [
       d.status === "downloading" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { title: "Pausar", onClick: () => void window.pxgg.pauseDownload(d.id), children: /* @__PURE__ */ jsxRuntimeExports.jsx(Pause, { size: 15 }) }) : d.status === "paused" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { title: "Retomar", onClick: () => void window.pxgg.resumeDownload(d.id), children: /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 15 }) }) : null,
       d.status !== "completed" && d.status !== "cancelled" && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { title: "Cancelar", onClick: () => void window.pxgg.cancelDownload(d.id), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleX, { size: 15 }) }),
       d.status === "completed" && d.path && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { title: "Abrir ficheiro", onClick: () => void window.pxgg.openPath(d.path), children: /* @__PURE__ */ jsxRuntimeExports.jsx(House, { size: 15 }) })
     ] })
   ] }, d.id);
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "downloads-page", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "download-feature", children: [
-      current?.image && /* @__PURE__ */ jsxRuntimeExports.jsx("img", { className: "download-feature-cover", src: current.image, alt: "" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "download-feature-shade" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-feature-copy", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-downloads", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "px-downloads-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-downloads-heading", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "px-downloads-eyebrow", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 13 }),
-          " PXGG DOWNLOAD MANAGER"
+          " GESTOR DE TRANSFERÊNCIAS"
         ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { children: "Transferências" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: active.length ? `${active.length} em andamento agora.` : "Tudo em dia. As transferências concluídas ficam guardadas aqui." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-downloads-summary", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: active.length }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "ATIVAS" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: completed.length }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "CONCLUÍDAS" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: finishedCount ? `${Math.round(active.length ? active.reduce((s, d) => s + d.percent, 0) / active.length : 100)}%` : "—" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PROGRESSO" })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: `px-download-hero${current ? " has-current" : ""}`, children: [
+      current?.image && /* @__PURE__ */ jsxRuntimeExports.jsx("img", { className: "px-download-hero-cover", src: current.image, alt: "" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-download-hero-shade" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-hero-copy", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-download-hero-label", children: current ? "A TRANSFERIR AGORA" : "BIBLIOTECA" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: current?.name ?? "A tua biblioteca de downloads" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: current ? current.status === "paused" ? "Transferência em pausa. Retoma quando quiseres." : "A transferir agora. Podes continuar a navegar." : "As transferências concluídas e recentes aparecem aqui." }),
-        current && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-feature-meter", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: current ? current.status === "paused" ? "Transferência em pausa. Retoma quando quiseres." : "A transferir agora. Podes continuar a navegar." : "Escolhe um item no catálogo e carrega em Descarregar." }),
+        current && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-hero-meter", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "A descarregar dados" }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
@@ -32000,7 +32074,7 @@ function DownloadsPage({ downloads, onClearHistory }) {
           /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: current.percent })
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-feature-stats", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-hero-stats", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "REDE" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: current?.status === "downloading" ? `${formatBytes(current.speed)}/s` : "—" })
@@ -32015,60 +32089,41 @@ function DownloadsPage({ downloads, onClearHistory }) {
         ] })
       ] })
     ] }),
-    finishedCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-history-toolbar", children: [
+    finishedCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-toolbar", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
-        "Histórico: ",
         finishedCount,
         " transferência",
         finishedCount === 1 ? "" : "s",
-        " concluída",
-        finishedCount === 1 ? "" : "s",
-        ", cancelada",
-        finishedCount === 1 ? "" : "s",
-        " ou com erro. Os ficheiros guardados ficam no PC."
+        " no histórico. Os ficheiros guardados ficam no PC."
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button", onClick: onClearHistory, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }),
         "Limpar histórico"
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "download-summary", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 13 }),
-          " GESTOR DE TRANSFERÊNCIAS"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: active.length ? `${active.length} em andamento` : "A tua biblioteca de downloads" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Podes continuar a navegar enquanto os ficheiros são transferidos." })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-summary-ring", style: { "--progress": `${active.length ? Math.round(active.reduce((s, d) => s + d.percent, 0) / active.length) : 100}%` }, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: active.length ? `${Math.round(active.reduce((s, d) => s + d.percent, 0) / active.length)}%` : `${completed.length}` }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: active.length ? "MÉDIA" : "CONCLUÍDOS" })
-      ] })
-    ] }),
-    active.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "download-group", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-group-heading", children: [
+    active.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "px-download-group", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-group-head", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Em curso e na fila" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: active.length })
       ] }),
       active.map(renderRow)
     ] }),
-    completed.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "download-group", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-group-heading", children: [
+    completed.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "px-download-group", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-group-head", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Concluídos" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: completed.length })
       ] }),
       [...completed].reverse().map(renderRow)
     ] }),
-    failed.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "download-group", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "download-group-heading", children: [
+    failed.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "px-download-group", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-download-group-head", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Outros" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: failed.length })
       ] }),
       [...failed].reverse().map(renderRow)
     ] }),
-    downloads.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "empty-state download-empty-state", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "empty-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 25 }) }),
+    downloads.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-downloads-empty", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 26 }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Ainda não há transferências." }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Escolhe um item e carrega em Descarregar." })
     ] })
@@ -32430,90 +32485,125 @@ function Settings({ appVersion, prefs, setPrefs, updateState, onCheckUpdates, on
       setInfo(String(e));
     }
   }
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "settings-section settings-general", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "settings-section-heading", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Settings2, { size: 13 }),
-          " SISTEMA"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Sistema, arranque e notificações" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Fechar a janela mantém a app ativa na bandeja junto ao relógio. Configura aqui o arranque e os avisos do catálogo." })
-      ] }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-panel", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row optimize-row", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "setting-copy", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "px-settings", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "px-settings-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-settings-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings2, { size: 22 }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-heading", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-eyebrow", children: "PREFERÊNCIAS DO HUB" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Definições" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Controla o arranque, as transferências e o comportamento do PXGG Hub." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "px-settings-version", children: [
+        "v",
+        appVersion || "…"
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-grid", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-settings-card px-settings-card-wide px-settings-card-accent", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-card-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-card-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 17 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Otimizar desempenho" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Desativa animações, brilhos, desfoques e efeitos decorativos em todo o Hub." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `optimize-button ${prefs.optimizeMode ? "enabled" : ""}`, "aria-pressed": Boolean(prefs.optimizeMode), onClick: () => void save({ ...prefs, optimizeMode: !prefs.optimizeMode }), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 15 }),
-            prefs.optimizeMode ? "OTIMIZADO" : "OTIMIZAR",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "optimize-state", children: prefs.optimizeMode ? "ATIVO" : "DESATIVADO" })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "px-optimize " + (prefs.optimizeMode ? "is-on" : ""), "aria-pressed": Boolean(prefs.optimizeMode), onClick: () => void save({ ...prefs, optimizeMode: !prefs.optimizeMode }), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 15 }),
+          prefs.optimizeMode ? "OTIMIZADO" : "OTIMIZAR",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: prefs.optimizeMode ? "ATIVO" : "DESATIVADO" })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-settings-card px-settings-card-wide", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-card-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-card-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(FolderOpen, { size: 17 }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Pasta de instalação" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "path-value", children: prefs.installDir || "A usar a pasta predefinida do PXGG Hub." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", onClick: async () => {
-            const p = await window.pxgg.chooseInstallDir();
-            if (p) void save({ ...prefs, installDir: p });
-          }, children: "Escolher pasta" })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", onClick: async () => {
+          const dir = await window.pxgg.chooseInstallDir();
+          if (dir) void save({ ...prefs, installDir: dir });
+        }, children: "Escolher pasta" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-settings-card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-card-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-card-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 17 }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Downloads simultâneos" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Limite de 1 a 5 transferências." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("select", { value: prefs.maxConcurrent, onChange: (e) => void save({ ...prefs, maxConcurrent: +e.target.value }), children: [1, 2, 3, 4, 5].map((n) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { children: n }, n)) })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("select", { className: "px-settings-select", value: prefs.maxConcurrent, onChange: (e) => void save({ ...prefs, maxConcurrent: +e.target.value }), children: [1, 2, 3, 4, 5].map((n) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { children: n }, n)) })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-settings-card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-card-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-card-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 17 }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Verificação SHA-256" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Verificar a integridade dos ficheiros." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", checked: prefs.verifyHash, onChange: (e) => void save({ ...prefs, verifyHash: e.target.checked }) })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Verifica a integridade dos ficheiros transferidos." })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "px-switch", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", checked: prefs.verifyHash, onChange: (e) => void save({ ...prefs, verifyHash: e.target.checked }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-settings-card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-card-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-card-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Bell, { size: 17 }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Notificações do Hub" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Avisa dentro da app quando o catálogo recebe alterações." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", checked: prefs.notificationsEnabled !== false, onChange: (e) => void save({ ...prefs, notificationsEnabled: e.target.checked }) })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "px-switch", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", checked: prefs.notificationsEnabled !== false, onChange: (e) => void save({ ...prefs, notificationsEnabled: e.target.checked }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-settings-card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-card-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-card-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Power, { size: 17 }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Iniciar com o Windows" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Mantém o PXGG Hub disponível em segundo plano depois de ligares o PC." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", checked: prefs.startWithWindows !== false, onChange: (e) => void save({ ...prefs, startWithWindows: e.target.checked }) })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Mantém o Hub disponível em segundo plano ao ligar o PC." })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "px-switch", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", checked: prefs.startWithWindows !== false, onChange: (e) => void save({ ...prefs, startWithWindows: e.target.checked }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-settings-card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-card-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-card-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Minimize2, { size: 17 }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Iniciar minimizado" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Arranca na bandeja sem abrir a janela no ambiente de trabalho." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", checked: prefs.startMinimized !== false, onChange: (e) => void save({ ...prefs, startMinimized: e.target.checked }) })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-row update-settings-row", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
-              "Atualizações do PXGG Hub · v",
-              appVersion || "…"
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "status", children: updateState.status === "downloading" ? "A transferir a atualização na janela do PXGG Hub." : updateState.status === "downloaded" ? "A instalar a atualização e a reiniciar o Hub." : updateState.message ?? (updateState.status === "available" ? `Versão ${updateState.version} disponível.` : "Mantém a aplicação na versão mais recente.") })
-          ] }),
-          updateState.status === "downloaded" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", disabled: true, children: "A instalar…" }) : updateState.status === "downloading" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", disabled: true, children: "A transferir…" }) : updateState.status === "available" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button", onClick: onDownloadUpdate, children: [
-            "Atualizar para ",
-            updateState.version
-          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", onClick: onCheckUpdates, disabled: ["unconfigured", "checking"].includes(updateState.status), children: updateState.status === "checking" ? "A verificar…" : "Verificar atualizações" })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "px-switch", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "checkbox", checked: prefs.startMinimized !== false, onChange: (e) => void save({ ...prefs, startMinimized: e.target.checked }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
         ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "px-settings-card px-settings-card-wide", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-settings-card-head", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "px-settings-card-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { size: 17 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Atualizações do PXGG Hub" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "status", children: updateState.status === "downloading" ? "A transferir a atualização na janela do PXGG Hub." : updateState.status === "downloaded" ? "A instalar a atualização e a reiniciar o Hub." : updateState.message ?? (updateState.status === "available" ? "Versão " + updateState.version + " disponível." : "Mantém a aplicação na versão mais recente.") })
+          ] })
+        ] }),
+        updateState.status === "downloaded" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", disabled: true, children: "A instalar…" }) : updateState.status === "downloading" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", disabled: true, children: "A transferir…" }) : updateState.status === "available" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button", onClick: onDownloadUpdate, children: [
+          "Atualizar para ",
+          updateState.version
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", onClick: onCheckUpdates, disabled: ["unconfigured", "checking"].includes(updateState.status), children: updateState.status === "checking" ? "A verificar…" : "Verificar atualizações" })
       ] })
     ] }),
     info && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "settings-feedback", role: "status", children: info })
-  ] });
+  ] }) });
 }
 if (!window.pxgg) {
   const getStoredPrefs = () => {
