@@ -30232,12 +30232,44 @@ function BrandSymbol() {
 function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearanceReady }) {
   const downloading = state.status === "downloading";
   const updating = state.status === "available" || downloading || state.status === "downloaded";
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(AuthFrame, { eyebrow: "PXGG HUB · ATUALIZAÇÃO", title: updating ? "A atualizar o PXGG Hub…" : "A procurar atualizações…", description: state.message ?? "A confirmar que tens a versão mais recente antes de iniciar.", foot: "A atualização decorre numa janela pequena do PXGG Hub e o app reabre sozinha no fim.", appearance, onToggleAppearance, appearanceReady, children: [
-    (downloading || state.status === "downloaded") && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-update-progress", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("progress", { max: "100", value: state.status === "downloaded" ? 100 : state.percent ?? 0 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar…" : `${Math.floor(state.percent ?? 0)}%` })
+  const percent = state.status === "downloaded" ? 100 : Math.max(0, Math.min(100, Math.floor(state.percent ?? 0)));
+  const showMeter = downloading || state.status === "downloaded";
+  const title = updating ? "A atualizar o PXGG Hub…" : "A procurar atualizações…";
+  const description = state.message ?? "A confirmar que tens a versão mais recente antes de iniciar.";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "update-screen", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-ambient", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", {})
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-build-badge", children: "PXGG HUB · ATUALIZAÇÃO AUTOMÁTICA" })
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "update-card", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "update-card-top", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "update-mark", children: /* @__PURE__ */ jsxRuntimeExports.jsx(BrandSymbol, {}) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "update-brand", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "PXGG HUB" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "ATUALIZAÇÃO" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "update-badge", children: "AUTOMÁTICA" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "update-headline", children: title }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "update-sub", children: description }),
+      showMeter && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "update-meter", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "update-track", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: `${percent}%` } }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "update-meta", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar…" : "a transferir" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
+            percent,
+            "%"
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "update-foot", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 13 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "A atualização decorre numa janela pequena do PXGG Hub e o app reabre sozinha no fim." })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(WindowControls, { floating: true })
   ] });
 }
 function HomeDashboard({
