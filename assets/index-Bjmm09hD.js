@@ -29422,7 +29422,325 @@ function DownloadsPanel({ downloads, onClearHistory }) {
     ] })
   ] });
 }
+function OwnerCrownBadge({ label = "00" }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "span",
+    {
+      className: "owner-crown-badge",
+      tabIndex: 0,
+      role: "img",
+      "aria-label": "Insígnia de Dono: és o dono de tudo no PXGG Hub",
+      "data-tooltip": "Insígnia de Dono · És o dono de tudo no PXGG Hub",
+      title: "Insígnia de Dono · És o dono de tudo no PXGG Hub",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 12 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: label })
+      ]
+    }
+  );
+}
+function getCategoryCount$1(items, category) {
+  const matches = category === "Movies" ? ["movie", "movies", "film", "films"] : ["mod", "mods"];
+  return items.filter((item) => matches.includes(item.categoryId.toLowerCase())).length;
+}
+function HomeDashboard({
+  catalog,
+  downloads,
+  account,
+  appVersion,
+  canUseAgent,
+  onNavigate,
+  onPlayMovie
+}) {
+  const [featuredTab, setFeaturedTab] = reactExports.useState("movies");
+  const activeTab = canUseAgent ? featuredTab : "movies";
+  const movieItems = catalog.items.filter((item) => {
+    const id = item.categoryId.toLowerCase();
+    return id === "movie" || id === "movies" || id === "film" || id === "films";
+  });
+  const active = downloads.filter((item) => item.status === "downloading" || item.status === "paused");
+  const completed = downloads.filter((item) => item.status === "completed").length;
+  const isCeo = account.account_id === 1;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "page-content home-content", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ambient-background", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ambient-orb orb-1" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ambient-orb orb-2" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ambient-orb orb-3" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ambient-grid-overlay" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "home-hero-banner", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-banner-inner", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-banner-top", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-status-tag", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "live-pulse-dot" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Zap, { size: 13, className: "text-cyan" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "CENTRAL DE COMANDO PXGG" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hero-divider", children: "/" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hero-substatus", children: "ONLINE" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-version-pill", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "version-glow-dot" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+            "BUILD v",
+            appVersion || "0.1.81",
+            " PRO"
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-main-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-info", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-wish", children: "Feliz Natal · PXGG Hub" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "hero-title", children: [
+            "Bem-vindo ao ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hero-gradient-text", children: "PXGG Hub" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "hero-desc", children: "O teu ecossistema de mods e filmes, sincronizado com a tua crew." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-user-badge", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-avatar-wrap", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hero-avatar-ring" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hero-avatar", children: account.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: account.avatar_url, alt: "" }) : (account.display_name || account.username).slice(0, 1).toUpperCase() }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hero-avatar-online" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-user-details", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-user-name", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: account.display_name || account.username }),
+              isCeo ? /* @__PURE__ */ jsxRuntimeExports.jsx(OwnerCrownBadge, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "role-badge", children: account.role === "admin" ? "ADMIN" : "VIP" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-user-sub", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                "ID #",
+                account.account_id
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "dot-sep", children: "•" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-emerald", children: "Acesso Autorizado" })
+            ] })
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-quick-actions", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-label", children: "ACESSO RÁPIDO:" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("Movies"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 14 }),
+          " Filmes ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: movieItems.length || 2 })
+        ] }),
+        canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("AgentsAI"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
+          " PXGG Agent ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: "OFICIAL" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("Downloads"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 14 }),
+          " Transferências"
+        ] })
+      ] })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-overview-grid", "aria-label": "Resumo da biblioteca", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-movies", onClick: () => onNavigate("Movies"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-movies", children: "CINEMA" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-movies", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 19 }) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "Filmes" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: getCategoryCount$1(catalog.items, "Movies") }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Ver no PXGG Hub" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-mods", onClick: () => onNavigate("Mods"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-mods", children: "EXTENSÕES" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-mods", children: /* @__PURE__ */ jsxRuntimeExports.jsx(PackageOpen, { size: 19 }) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "Mods" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: getCategoryCount$1(catalog.items, "Mods") }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Conteúdos disponíveis" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
+      ] }),
+      canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-agents", onClick: () => onNavigate("AgentsAI"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-agents", children: "OFICIAL PXGG" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-agents", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 19 }) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "PXGG Agent" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: "v1.0" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Agente IA & Terminal" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-downloads", onClick: () => onNavigate("Downloads"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-downloads", children: "DOWNLOADS" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-downloads", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 19 }) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "Transferências" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: active.length }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+            completed,
+            " concluída(s)"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-status-panel", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-status-heading", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "home-status-mark", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 18 }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-status-info", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "status-title-row", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
+              "Sessão iniciada como ",
+              account.display_name || account.username
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "status-badge-id", children: [
+              "ID ",
+              account.account_id
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-badge-role", children: account.role === "admin" ? "Administrador" : "Membro" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Dispositivo de alta confiança verificado por chave de hardware criptográfica" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "online-indicator", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pulse-beacon green" }),
+          " ONLINE"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "home-status-divider" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-status-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-bullet green" }),
+          " Catálogo sincronizado em tempo real"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-bullet violet" }),
+          " PXGG Hub Desktop Engine (x64)"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-bullet cyan" }),
+          " Latência estável (< 15ms)"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "status-config-btn", onClick: () => onNavigate("Config"), children: [
+          "Definições ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "↗" })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-showcase-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 14, className: "text-orange" }),
+            " DESTAQUES & RECURSOS RÁPIDOS"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Central de Acesso Instantâneo" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Assiste a filmes e gere os teus mods diretamente no Hub." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-tabs", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${activeTab === "movies" ? "active" : ""}`, onClick: () => setFeaturedTab("movies"), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 14 }),
+            " Filmes (",
+            movieItems.length,
+            ")"
+          ] }),
+          canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${activeTab === "agents" ? "active" : ""}`, onClick: () => setFeaturedTab("agents"), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
+            " PXGG Agent ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tab-hot-badge", children: "OFICIAL" })
+          ] })
+        ] })
+      ] }),
+      activeTab === "movies" && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "showcase-grid movies-showcase-grid", children: movieItems.length > 0 ? movieItems.map((movie) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-item-card movie-showcase-card", onClick: () => onPlayMovie(movie), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-cover movie-cover", children: [
+          movie.image ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: movie.image, alt: movie.name }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 32 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "movie-play-hover-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 20, fill: "currentColor" }) }),
+          movie.media?.durationMinutes && /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "showcase-tag duration-tag", children: [
+            movie.media.durationMinutes,
+            " min"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-meta", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: movie.name }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: movie.description?.slice(0, 70) || "Filme disponível no Hub" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "showcase-action-btn play-btn", onClick: (e) => {
+            e.stopPropagation();
+            onPlayMovie(movie);
+          }, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 12, fill: "currentColor" }),
+            " Assistir Agora"
+          ] })
+        ] })
+      ] }, movie.id)) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-empty", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 24 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Nenhum filme carregado ainda." })
+      ] }) }),
+      canUseAgent && activeTab === "agents" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-agent-banner", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "agent-banner-glow" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-content", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-badge", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "agent-pulse-dot" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "OFICIAL PXGG STUDIOS • MOTOR OPENCODE v4.3" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "PXGG Agent. O Teu Agente Autónomo no Desktop." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Desenvolve com Inteligência Artificial soberana, executa comandos nativos no PowerShell/Bash e edita código com total privacidade. 2 executáveis disponíveis (Instalador NSIS e Versão Portátil)." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-specs", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "⚡ 100% Local & Privado" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "🛠 Terminal & Ferramentas Integradas" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "📦 Setup.exe & Portable.exe Prontos" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-actions", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button", onClick: () => onNavigate("AgentsAI"), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Rocket, { size: 15 }),
+              " Abrir Portal do PXGG Agent"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button", onClick: () => onNavigate("AgentsAI"), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 15 }),
+              " Ver Opções de Download (.exe)"
+            ] })
+          ] })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "page-footer", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+        "PXGG STUDIOS ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: "·" }),
+        " FEITO PARA PARTILHAR EM CONJUNTO"
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Command, { size: 12 }),
+        " HUB DESKTOP ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: "·" }),
+        " 2026"
+      ] })
+    ] })
+  ] });
+}
 const pxggLogo = "" + new URL("pxgg-logo-bN71e_in.png", import.meta.url).href;
+const navItems = [
+  { label: "Home", icon: House, title: "Início" },
+  { label: "Movies", icon: Clapperboard, title: "Filmes" },
+  { label: "Mods", icon: PackageOpen, title: "MODs" },
+  { label: "Community", icon: Users, title: "Comunidade" },
+  { label: "AgentsAI", icon: Bot, title: "PXGG Agent" },
+  { label: "Downloads", icon: Download, title: "Transferências" },
+  { label: "Config", icon: Settings2, title: "Definições" },
+  { label: "Themes", icon: Palette, title: "Temas" },
+  { label: "Admin", icon: ShieldCheck, title: "Admin" }
+];
+function getCategoryCount(items, category) {
+  const matches = category === "Movies" ? ["movie", "movies", "film", "films"] : ["mod", "mods"];
+  return items.filter((item) => matches.includes(item.categoryId.toLowerCase())).length;
+}
 const THEME_OPTIONS = [
   {
     id: "christmas",
@@ -29457,31 +29775,9 @@ const THEME_OPTIONS = [
     name: "Grafite",
     description: "Ardósia azul com apontamentos elétricos.",
     dark: { bg: "#080d18", panel: "#121d33", line: "rgba(40,164,184,.5)", text: "#eaf0ff", accent: "#386fca", accent2: "#28a4b8" },
-    light: { bg: "#f2f5fb", panel: "#ffffff", line: "rgba(56,111,202,.35)", text: "#26344b", accent: "#386fca", accent2: "#168a9b" }
+    light: { bg: "#eef2f6", panel: "#ffffff", line: "rgba(64,100,140,.35)", text: "#1d2e44", accent: "#2563eb", accent2: "#3b82f6" }
   }
 ];
-const navItems = [
-  { label: "Home", title: "Início", icon: House },
-  { label: "Mods", title: "MODs", icon: PackageOpen },
-  { label: "Movies", title: "Filmes", icon: Clapperboard }
-];
-function OwnerCrownBadge({ label = "00" }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-    "span",
-    {
-      className: "owner-crown-badge",
-      tabIndex: 0,
-      role: "img",
-      "aria-label": "Insígnia de Dono: és o dono de tudo no PXGG Hub",
-      "data-tooltip": "Insígnia de Dono · És o dono de tudo no PXGG Hub",
-      title: "Insígnia de Dono · És o dono de tudo no PXGG Hub",
-      children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 12 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: label })
-      ]
-    }
-  );
-}
 function WindowControls({ floating = false }) {
   const [maximized, setMaximized] = reactExports.useState(false);
   reactExports.useEffect(() => {
@@ -30270,288 +30566,6 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: onToggleAppearance, disabled: !appearanceReady }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(WindowControls, { floating: true })
-  ] });
-}
-function HomeDashboard({
-  catalog,
-  downloads,
-  account,
-  appVersion,
-  canUseAgent,
-  onNavigate,
-  onPlayMovie
-}) {
-  const [featuredTab, setFeaturedTab] = reactExports.useState("movies");
-  const activeTab = canUseAgent ? featuredTab : "movies";
-  const movieItems = catalog.items.filter((item) => {
-    const id = item.categoryId.toLowerCase();
-    return id === "movie" || id === "movies" || id === "film" || id === "films";
-  });
-  const active = downloads.filter((item) => item.status === "downloading" || item.status === "paused");
-  const completed = downloads.filter((item) => item.status === "completed").length;
-  const isCeo = account.account_id === 1;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "page-content home-content", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ambient-background", "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ambient-orb orb-1" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ambient-orb orb-2" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ambient-orb orb-3" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ambient-grid-overlay" })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "home-hero-banner", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-banner-inner", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-banner-top", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-status-tag", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "live-pulse-dot" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Zap, { size: 13, className: "text-cyan" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "CENTRAL DE COMANDO PXGG" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hero-divider", children: "/" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hero-substatus", children: "ONLINE" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-version-pill", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "version-glow-dot" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            "BUILD v",
-            appVersion || "0.1.81",
-            " PRO"
-          ] })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-main-row", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-info", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-wish", children: "Feliz Natal · PXGG Hub" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "hero-title", children: [
-            "Bem-vindo ao ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hero-gradient-text", children: "PXGG Hub" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "hero-desc", children: "O teu ecossistema de mods e filmes, sincronizado com a tua crew." })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-user-badge", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-avatar-wrap", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hero-avatar-ring" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hero-avatar", children: account.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: account.avatar_url, alt: "" }) : (account.display_name || account.username).slice(0, 1).toUpperCase() }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hero-avatar-online" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-user-details", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-user-name", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: account.display_name || account.username }),
-              isCeo ? /* @__PURE__ */ jsxRuntimeExports.jsx(OwnerCrownBadge, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "role-badge", children: account.role === "admin" ? "ADMIN" : "VIP" })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-user-sub", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                "ID #",
-                account.account_id
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "dot-sep", children: "•" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-emerald", children: "Acesso Autorizado" })
-            ] })
-          ] })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hero-quick-actions", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-label", children: "ACESSO RÁPIDO:" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("Movies"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 14 }),
-          " Filmes ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: movieItems.length || 2 })
-        ] }),
-        canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("AgentsAI"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
-          " PXGG Agent ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "quick-badge", children: "OFICIAL" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "quick-btn", onClick: () => onNavigate("Downloads"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 14 }),
-          " Transferências"
-        ] })
-      ] })
-    ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-overview-grid", "aria-label": "Resumo da biblioteca", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-movies", onClick: () => onNavigate("Movies"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-movies", children: "CINEMA" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-movies", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 19 }) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "Filmes" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: getCategoryCount(catalog.items, "Movies") }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Ver no PXGG Hub" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-mods", onClick: () => onNavigate("Mods"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-mods", children: "EXTENSÕES" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-mods", children: /* @__PURE__ */ jsxRuntimeExports.jsx(PackageOpen, { size: 19 }) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "Mods" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: getCategoryCount(catalog.items, "Mods") }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Conteúdos disponíveis" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
-      ] }),
-      canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-agents", onClick: () => onNavigate("AgentsAI"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-agents", children: "OFICIAL PXGG" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-agents", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 19 }) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "PXGG Agent" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: "v1.0" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Agente IA & Terminal" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "overview-card card-downloads", onClick: () => onNavigate("Downloads"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "card-top", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-chip chip-downloads", children: "DOWNLOADS" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-icon icon-downloads", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 19 }) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "overview-label", children: "Transferências" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "card-counter", children: active.length }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { className: "card-footer", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            completed,
-            " concluída(s)"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "card-arrow", children: "↗" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "card-glow" })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-status-panel", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-status-heading", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "home-status-mark", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 18 }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-status-info", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "status-title-row", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
-              "Sessão iniciada como ",
-              account.display_name || account.username
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "status-badge-id", children: [
-              "ID ",
-              account.account_id
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-badge-role", children: account.role === "admin" ? "Administrador" : "Membro" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Dispositivo de alta confiança verificado por chave de hardware criptográfica" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "online-indicator", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pulse-beacon green" }),
-          " ONLINE"
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "home-status-divider" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-status-row", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-bullet green" }),
-          " Catálogo sincronizado em tempo real"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-bullet violet" }),
-          " PXGG Hub Desktop Engine (x64)"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "status-bullet cyan" }),
-          " Latência estável (< 15ms)"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "status-config-btn", onClick: () => onNavigate("Config"), children: [
-          "Definições ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "↗" })
-        ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-showcase-section", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-header", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 14, className: "text-orange" }),
-            " DESTAQUES & RECURSOS RÁPIDOS"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Central de Acesso Instantâneo" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Assiste a filmes e gere os teus mods diretamente no Hub." })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-tabs", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${activeTab === "movies" ? "active" : ""}`, onClick: () => setFeaturedTab("movies"), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 14 }),
-            " Filmes (",
-            movieItems.length,
-            ")"
-          ] }),
-          canUseAgent && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `showcase-tab ${activeTab === "agents" ? "active" : ""}`, onClick: () => setFeaturedTab("agents"), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
-            " PXGG Agent ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tab-hot-badge", children: "OFICIAL" })
-          ] })
-        ] })
-      ] }),
-      activeTab === "movies" && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "showcase-grid movies-showcase-grid", children: movieItems.length > 0 ? movieItems.map((movie) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-item-card movie-showcase-card", onClick: () => onPlayMovie(movie), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-cover movie-cover", children: [
-          movie.image ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: movie.image, alt: movie.name }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 32 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "movie-play-hover-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 20, fill: "currentColor" }) }),
-          movie.media?.durationMinutes && /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "showcase-tag duration-tag", children: [
-            movie.media.durationMinutes,
-            " min"
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-meta", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: movie.name }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: movie.description?.slice(0, 70) || "Filme disponível no Hub" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "showcase-action-btn play-btn", onClick: (e) => {
-            e.stopPropagation();
-            onPlayMovie(movie);
-          }, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 12, fill: "currentColor" }),
-            " Assistir Agora"
-          ] })
-        ] })
-      ] }, movie.id)) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-empty", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 24 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Nenhum filme carregado ainda." })
-      ] }) }),
-      canUseAgent && activeTab === "agents" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "showcase-agent-banner", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "agent-banner-glow" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-content", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-badge", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "agent-pulse-dot" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Bot, { size: 14 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "OFICIAL PXGG STUDIOS • MOTOR OPENCODE v4.3" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "PXGG Agent. O Teu Agente Autónomo no Desktop." }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Desenvolve com Inteligência Artificial soberana, executa comandos nativos no PowerShell/Bash e edita código com total privacidade. 2 executáveis disponíveis (Instalador NSIS e Versão Portátil)." }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-specs", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "⚡ 100% Local & Privado" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "🛠 Terminal & Ferramentas Integradas" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "📦 Setup.exe & Portable.exe Prontos" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-banner-actions", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button", onClick: () => onNavigate("AgentsAI"), children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Rocket, { size: 15 }),
-              " Abrir Portal do PXGG Agent"
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "secondary-button", onClick: () => onNavigate("AgentsAI"), children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 15 }),
-              " Ver Opções de Download (.exe)"
-            ] })
-          ] })
-        ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "page-footer", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        "PXGG STUDIOS ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: "·" }),
-        " FEITO PARA PARTILHAR EM CONJUNTO"
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Command, { size: 12 }),
-        " HUB DESKTOP ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: "·" }),
-        " 2026"
-      ] })
-    ] })
   ] });
 }
 function passwordRequirementError(password) {
@@ -32670,10 +32684,6 @@ function ThemeBrowser({ prefs, setPrefs, appearance, onToggleAppearance }) {
 }
 function getCatalogCategoryLabel(categoryId) {
   return { mods: "Mods", movies: "Filmes", agents: "Agents AI", "agents-ai": "Agents AI" }[categoryId] ?? "Biblioteca";
-}
-function getCategoryCount(items, category) {
-  const matches = category === "Movies" ? ["movie", "movies", "film", "films"] : ["mod", "mods"];
-  return items.filter((item) => matches.includes(item.categoryId.toLowerCase())).length;
 }
 if (!window.pxgg) {
   const getStoredPrefs = () => {
