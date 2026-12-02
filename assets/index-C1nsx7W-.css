@@ -7346,3 +7346,110 @@ body { font-feature-settings: 'ss01' 1, 'cv01' 1; text-rendering: optimizeLegibi
 .profile-avatar-wrap { box-shadow: none; }
 .profile-dialog-card-name { font-family: inherit; }
 .profile-dialog-card-name, .profile-dialog-card-handle { color: inherit; }
+
+
+/* ===== NOVA UI · re-skin px-settings & px-downloads com tokens cyber-glass do Hub ===== */
+.px-settings, .px-downloads { color: var(--theme-text); }
+
+.px-settings-header,
+.px-settings-card,
+.px-download-hero,
+.px-download-row,
+.px-downloads-summary > div,
+.px-download-group-head span,
+.px-downloads-empty,
+.px-download-toolbar {
+  border-color: var(--theme-line) !important;
+}
+
+.px-settings-header,
+.px-settings-card,
+.px-download-hero,
+.px-download-row,
+.px-downloads-summary > div,
+.px-download-toolbar {
+  background: color-mix(in srgb, var(--theme-panel-solid, var(--theme-panel)) 78%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-radius: var(--ui-radius-lg, 16px) !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04) !important;
+}
+
+.px-settings-card-accent,
+.px-download-hero {
+  background:
+    radial-gradient(ellipse at 12% 0, color-mix(in srgb, var(--theme-accent) 18%, transparent), transparent 55%),
+    color-mix(in srgb, var(--theme-panel-solid, var(--theme-panel)) 78%, transparent) !important;
+}
+
+.px-settings-icon,
+.px-settings-card-icon,
+.px-download-icon,
+.px-downloads-empty > div {
+  background: color-mix(in srgb, var(--theme-accent) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--theme-accent) 28%, transparent) !important;
+  color: var(--theme-accent2, var(--theme-accent)) !important;
+}
+
+.px-settings-eyebrow,
+.px-downloads-eyebrow,
+.px-download-hero-label { color: var(--theme-accent2, var(--theme-accent)) !important; }
+
+.px-settings-heading h2,
+.px-settings-card strong,
+.px-downloads-heading h1,
+.px-download-hero h2,
+.px-download-title strong,
+.px-download-group-head h3,
+.px-downloads-summary strong,
+.px-downloads-empty h2 { color: var(--theme-text) !important; }
+
+.px-settings-heading p,
+.px-settings-card p,
+.px-settings-version,
+.px-downloads-heading p,
+.px-download-meta,
+.px-download-toolbar p,
+.px-downloads-summary span,
+.px-download-hero-stats small,
+.px-downloads-empty p,
+.px-download-percent { color: var(--theme-muted) !important; }
+
+.px-settings-version,
+.px-download-status,
+.px-download-group-head span,
+.px-downloads-summary > div,
+.px-download-actions button {
+  border-radius: var(--ui-radius-sm, 8px);
+}
+
+.px-settings-select,
+.px-download-actions button {
+  border: 1px solid var(--theme-line) !important;
+  background: color-mix(in srgb, var(--theme-panel-solid, var(--theme-panel)) 70%, transparent) !important;
+  color: var(--theme-text) !important;
+}
+
+.px-download-actions button:hover,
+.px-download-row:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 38%, transparent) !important;
+  background: color-mix(in srgb, var(--theme-accent) 8%, var(--theme-panel-solid, var(--theme-panel))) !important;
+}
+
+.px-switch input:checked + span { background: var(--theme-accent) !important; }
+.px-optimize { border-color: color-mix(in srgb, var(--theme-accent) 38%, transparent) !important; color: var(--theme-text) !important; background: color-mix(in srgb, var(--theme-accent) 12%, transparent) !important; }
+.px-optimize:hover { border-color: var(--theme-accent) !important; }
+.px-optimize.is-on { color: #9fe8c8 !important; border-color: rgba(80,200,150,.35) !important; background: rgba(80,200,150,.10) !important; }
+
+.px-download-progress { background: var(--theme-line) !important; }
+.px-download-progress i { background: linear-gradient(90deg, var(--theme-accent), var(--theme-accent2, var(--theme-accent))) !important; }
+.px-download-progress i.progress-completed { background: linear-gradient(90deg, #38a97a, #7fe0b4) !important; }
+.px-download-progress i.progress-error, .px-download-progress i.progress-cancelled { background: #d05a5a !important; }
+.px-download-hero-meter progress { accent-color: var(--theme-accent) !important; }
+.px-download-status { color: var(--theme-muted); border-color: var(--theme-line); }
+.px-download-status.status-downloading { color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 14%, transparent); border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent); }
+
+html.optimize-mode .px-settings-card, html.optimize-mode .px-download-hero, html.optimize-mode .px-download-row,
+html[data-optimize='true'] .px-settings-card, html[data-optimize='true'] .px-download-hero, html[data-optimize='true'] .px-download-row {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important;
+}
