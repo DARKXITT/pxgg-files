@@ -29729,13 +29729,7 @@ const pxggLogo = "" + new URL("pxgg-logo-bN71e_in.png", import.meta.url).href;
 const navItems = [
   { label: "Home", icon: House, title: "Início" },
   { label: "Movies", icon: Clapperboard, title: "Filmes" },
-  { label: "Mods", icon: PackageOpen, title: "MODs" },
-  { label: "Community", icon: Users, title: "Comunidade" },
-  { label: "AgentsAI", icon: Bot, title: "PXGG Agent" },
-  { label: "Downloads", icon: Download, title: "Transferências" },
-  { label: "Config", icon: Settings2, title: "Definições" },
-  { label: "Themes", icon: Palette, title: "Temas" },
-  { label: "Admin", icon: ShieldCheck, title: "Admin" }
+  { label: "Mods", icon: PackageOpen, title: "MODs" }
 ];
 function getCategoryCount(items, category) {
   const matches = category === "Movies" ? ["movie", "movies", "film", "films"] : ["mod", "mods"];
