@@ -29729,13 +29729,7 @@ const pxggLogo = "" + new URL("pxgg-logo-bN71e_in.png", import.meta.url).href;
 const navItems = [
   { label: "Home", icon: House, title: "Início" },
   { label: "Movies", icon: Clapperboard, title: "Filmes" },
-  { label: "Mods", icon: PackageOpen, title: "MODs" },
-  { label: "Community", icon: Users, title: "Comunidade" },
-  { label: "AgentsAI", icon: Bot, title: "PXGG Agent" },
-  { label: "Downloads", icon: Download, title: "Transferências" },
-  { label: "Config", icon: Settings2, title: "Definições" },
-  { label: "Themes", icon: Palette, title: "Temas" },
-  { label: "Admin", icon: ShieldCheck, title: "Admin" }
+  { label: "Mods", icon: PackageOpen, title: "MODs" }
 ];
 function getCategoryCount(items, category) {
   const matches = category === "Movies" ? ["movie", "movies", "film", "films"] : ["mod", "mods"];
@@ -29854,8 +29848,6 @@ function App() {
   const [startupReady, setStartupReady] = reactExports.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = reactExports.useState(false);
   const [profileOpen, setProfileOpen] = reactExports.useState(false);
-  const [pendingFriendCount, setPendingFriendCount] = reactExports.useState(0);
-  const [sidebarFriends, setSidebarFriends] = reactExports.useState([]);
   const [isMobile, setIsMobile] = reactExports.useState(() => {
     if (typeof window !== "undefined") {
       return !navigator.userAgent.includes("Electron") && window.innerWidth <= 768;
@@ -29927,21 +29919,6 @@ function App() {
       if (debounce) window.clearTimeout(debounce);
     };
   }, [session?.access_token, account?.authorized, deviceState]);
-  reactExports.useEffect(() => {
-    if (!session || !account) {
-      setSidebarFriends([]);
-      return;
-    }
-    let alive = true;
-    void listCommunityProfiles(session).then((people) => {
-      if (alive) setSidebarFriends(people.filter((person) => person.friendship_status === "friend"));
-    }).catch(() => {
-      if (alive) setSidebarFriends([]);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [session, account?.account_id]);
   reactExports.useEffect(() => {
     if (!session) {
       setAuthChecking(false);
@@ -30314,46 +30291,7 @@ function App() {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: title ?? label }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: label === "Movies" || label === "Mods" ? getCategoryCount(catalog.items, label) : "" })
       ] }, label)) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "library-label", children: "COMUNIDADE" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Comunidade", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `nav-item ${page === "Community" ? "active" : ""}`, onClick: () => navigate("Community"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { size: 18, strokeWidth: 1.8 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Comunidade" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: pendingFriendCount || "" })
-      ] }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-friends", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-friends-head", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "AMIGOS" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: sidebarFriends.length })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-friends-list", children: sidebarFriends.length ? sidebarFriends.slice(0, 5).map((friend) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sidebar-friend", onClick: () => navigate("Community"), title: `Ver ${friend.display_name || friend.username} na comunidade`, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sidebar-friend-avatar", children: friend.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: friend.avatar_url, alt: "" }) : (friend.display_name || friend.username).slice(0, 1).toUpperCase() }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sidebar-friend-copy", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: friend.display_name || friend.username }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
-              "@",
-              friend.username
-            ] })
-          ] })
-        ] }, friend.auth_user_id)) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "sidebar-friends-empty", children: "Ainda não tens amigos." }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sidebar-friends-link", onClick: () => navigate("Community"), children: "Ver comunidade" })
-      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-spacer" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quick-orb-row", "aria-label": "Atalhos do Hub", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `quick-orb ${page === "Config" ? "active" : ""}`, onClick: () => navigate("Config"), title: "Definições", "aria-label": "Definições", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "⚙️" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `quick-orb ${page === "Downloads" ? "active" : ""}`, onClick: () => navigate("Downloads"), title: "Transferências", "aria-label": "Transferências", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "⬇️" }),
-          activeDownloads.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "orb-badge", children: activeDownloads.length })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `quick-orb ${page === "Themes" ? "active" : ""}`, onClick: () => navigate("Themes"), title: "Temas", "aria-label": "Temas", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "🎨" }) })
-      ] }),
-      account.role === "admin" && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "admin-card", onClick: () => navigate("Admin"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 17 }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "admin-copy", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Área de Admin" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Acesso restrito" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(LockKeyhole, { size: 14, className: "admin-lock" })
-      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-row", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "profile-user-button", onClick: () => setProfileOpen(true), "aria-label": "Editar perfil", title: "Editar perfil", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "avatar sidebar-avatar", style: { overflow: "hidden", width: 36, height: 36, minWidth: 36, minHeight: 36, borderRadius: "50%" }, children: account.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: account.avatar_url, alt: "", className: "avatar-img", style: { width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%", display: "block" } }) : (account.display_name || account.username).slice(0, 1).toUpperCase() }),
@@ -30371,8 +30309,7 @@ function App() {
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "logout-small", onClick: () => void logout(), children: "Sair" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(AppearanceToggle, { appearance, onToggle: () => void toggleAppearance(), disabled: !prefsLoaded })
+      ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "main-area", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "topbar", children: [
@@ -30425,7 +30362,9 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
           ] })
         ] }),
-        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPanel, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPanel, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: () => {
+        }, onFriendsChange: () => {
+        } }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(SettingsPanel, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPortal, { session, account, isAdmin: account.account_id === 1 && account.role === "admin", onMessage: setNotice }),
