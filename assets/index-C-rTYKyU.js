@@ -7020,6 +7020,35 @@ function requireClient() {
 }
 var clientExports = requireClient();
 const ReactDOM = /* @__PURE__ */ getDefaultExportFromCjs(clientExports);
+function readMovieTitle() {
+  const mediaTitle = navigator.mediaSession?.metadata?.title;
+  if (mediaTitle && navigator.mediaSession.playbackState === "playing") return mediaTitle;
+  const path = location.pathname;
+  if (/^\/$|\/(?:search|busca|pesquisa|categorias?|generos?|login)(?:\/|$)/i.test(path)) return "";
+  const meta = (key) => document.querySelector('meta[property="' + key + '"]')?.content;
+  const workPage = /\/(?:filmes?|movies?|series?|tv|watch|assistir|episodios?|episodes?|titulo|title)\/[^/]+/i.test(path);
+  const video = document.querySelector("video");
+  const playing = video && !video.paused && !video.ended;
+  const structured = Array.from(document.querySelectorAll('script[type="application/ld+json"]'));
+  for (const script of structured) {
+    try {
+      const root = JSON.parse(script.textContent || "{}");
+      const nodes = Array.isArray(root) ? root : root["@graph"] || [root.mainEntity || root];
+      const works = nodes.filter((node) => /^(Movie|TVEpisode|TVSeries|VideoObject)$/.test(node?.["@type"] || "") && typeof node.name === "string");
+      if (works.length === 1) return works[0].name;
+    } catch {
+    }
+  }
+  const embeddedPlayer = document.querySelector('iframe[allowfullscreen], iframe[src*="embed"], iframe[allow*="autoplay"]');
+  if (!workPage && !playing && !embeddedPlayer && !meta("og:type")?.startsWith("video.")) return "";
+  return document.querySelector("h1")?.textContent?.trim() || meta("og:title") || document.title;
+}
+function cleanMovieTitle(value, provider) {
+  if (typeof value !== "string") return "";
+  const parts = value.split(/\s+[|–—-]\s+|\s*\|\s*/).filter((part) => !/pobre\s*flix|xilften|^netflix$/i.test(part) && part.trim().toLowerCase() !== provider.trim().toLowerCase());
+  const title = parts.join(" - ").replace(/^assistir\s+/i, "").replace(/\s+online(?:\s+(?:grátis|legendado|dublado|em hd))*$/i, "").trim();
+  return /^(?:início|home|catálogo|filmes|séries|player|pesquisa|login|assistir online)$/i.test(title) ? "" : title.slice(0, 128);
+}
 var reactDomExports = requireReactDom();
 const EXTRACTOR_KEY = Symbol.for("@supabase/supabase-js.traceContextExtractor");
 function getTraceContextExtractor() {
@@ -29831,8 +29860,9 @@ function App() {
   }
   const [playingMovie, setPlayingMovie] = reactExports.useState(null);
   const [movieLoading, setMovieLoading] = reactExports.useState(false);
-  const presencePage = session && account ? page : "Home";
-  const presenceMovie = session && account ? playingMovie?.item.name : void 0;
+  const [detectedTitle, setDetectedTitle] = reactExports.useState("");
+  const presencePage = session && account ? playingMovie ? "Movies" : page : "Home";
+  const presenceMovie = session && account ? playingMovie ? playingMovie.item.tags.some((tag) => /^site$/i.test(tag)) || /pobre\s*flix|xilften/i.test(playingMovie.item.name) ? detectedTitle : detectedTitle || playingMovie.item.name : void 0 : void 0;
   reactExports.useEffect(() => {
     window.pxgg.updatePresence?.(presencePage, presenceMovie);
   }, [presencePage, presenceMovie]);
@@ -30479,7 +30509,7 @@ function App() {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "↑" })
       ] })
     ] }),
-    playingMovie && /* @__PURE__ */ jsxRuntimeExports.jsx(MoviePlayer, { item: playingMovie.item, url: playingMovie.url, fullscreen: movieFullscreen, onClose: () => {
+    playingMovie && /* @__PURE__ */ jsxRuntimeExports.jsx(MoviePlayer, { onTitle: setDetectedTitle, item: playingMovie.item, url: playingMovie.url, fullscreen: movieFullscreen, onClose: () => {
       setMovieFullscreen(false);
       setPlayingMovie(null);
       void window.pxgg.exitMovieFullscreen();
@@ -31278,10 +31308,46 @@ function CatalogView({ page, catalog, query, start, ratings, favorites, onToggle
     /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Movies" ? "Os filmes publicados no painel do PXGG vão aparecer aqui para reprodução dentro da app." : "Adiciona mods no painel ModHub para os sincronizar aqui." })
   ] });
 }
-function MoviePlayer({ item, url, fullscreen, onClose }) {
+function MoviePlayer({ item, url, fullscreen, onClose, onTitle }) {
   const [error, setError] = reactExports.useState("");
   const [attempt, setAttempt] = reactExports.useState(0);
   const webview = reactExports.useRef(null);
+  reactExports.useEffect(() => {
+    const guest = webview.current;
+    if (!guest?.executeJavaScript) return;
+    let revision = 0;
+    let closed = false;
+    let timer;
+    const clear = () => {
+      revision++;
+      clearTimeout(timer);
+      onTitle("");
+    };
+    const refresh = async () => {
+      clearTimeout(timer);
+      const snapshot = ++revision;
+      try {
+        const value = await guest.executeJavaScript?.("(" + readMovieTitle.toString() + ")()");
+        if (!closed && revision === snapshot) onTitle(cleanMovieTitle(value, item.name));
+      } catch {
+        if (!closed && revision === snapshot) onTitle("");
+      }
+      if (!closed && revision === snapshot) timer = setTimeout(refresh, 2500);
+    };
+    const navigate = (event) => {
+      if (event.isMainFrame !== false) clear();
+    };
+    guest.addEventListener("did-start-navigation", navigate);
+    const events = ["dom-ready", "did-navigate-in-page", "page-title-updated", "media-started-playing"];
+    for (const event of events) guest.addEventListener(event, refresh);
+    void refresh();
+    return () => {
+      closed = true;
+      clear();
+      guest.removeEventListener("did-start-navigation", navigate);
+      for (const event of events) guest.removeEventListener(event, refresh);
+    };
+  }, [url, attempt, item.name, onTitle]);
   const exitFullscreen = () => {
     void window.pxgg.exitMovieFullscreen();
     try {
@@ -32697,7 +32763,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.19-mobile",
+    getAppVersion: async () => "0.2.20-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },
