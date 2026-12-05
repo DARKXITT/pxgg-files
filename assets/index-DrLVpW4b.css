@@ -7684,3 +7684,89 @@ html:not([data-theme="christmas"]) .hub-hero { background:radial-gradient(ellips
 @media(prefers-reduced-motion:reduce) {
   :root .app-shell *,:root .app-shell *::before,:root .app-shell *::after { animation:none!important; transition:none!important; }
 }
+/* A neve passa à frente da biblioteca. Cada camada percorre uma altura
+   completa do seu mosaico para o ciclo recomeçar sem um salto. */
+html[data-theme="christmas"] .app-shell .xmas-decor {
+  z-index: 9;
+  opacity: 1;
+  pointer-events: none;
+}
+html[data-theme="christmas"] .app-shell:has(.movie-player-backdrop) .xmas-decor {
+  visibility: hidden;
+}
+html[data-theme="christmas"] .xmas-decor .xmas-snow-layer {
+  display: block;
+  inset: -320px -36px 0;
+  background-size: var(--tile) var(--tile);
+  animation: christmas-fall var(--fall-time) linear infinite !important;
+  opacity: var(--flake-opacity);
+}
+.xmas-decor .snow-far {
+  --tile: 183px;
+  --fall-time: 12s;
+  --drift: 11px;
+  --flake-opacity: .38;
+}
+.xmas-decor .snow-mid {
+  --tile: 237px;
+  --fall-time: 8s;
+  --drift: -16px;
+  --flake-opacity: .56;
+}
+.xmas-decor .snow-near {
+  --tile: 307px;
+  --fall-time: 6s;
+  --drift: 22px;
+  --flake-opacity: .66;
+}
+@keyframes christmas-fall {
+  0% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(var(--drift),calc(var(--tile) / 2),0); }
+  100% { transform: translate3d(0,var(--tile),0); }
+}
+html[data-theme="christmas"] .xmas-decor .xmas-lights {
+  height: 14px;
+  border-top: 2px solid #37583a;
+  background: radial-gradient(circle at 12px 3px,#ffd978 2px,transparent 3.5px),
+              radial-gradient(circle at 44px 5px,#df6059 2px,transparent 3.5px),
+              radial-gradient(circle at 76px 3px,#71d69c 2px,transparent 3.5px);
+  background-size: 96px 14px;
+}
+html[data-theme="christmas"] .xmas-decor .xmas-lights::after {
+  background: inherit;
+  filter: blur(2px) drop-shadow(0 1px 5px #ffd68a);
+  animation: christmas-glow 3.8s ease-in-out infinite alternate;
+}
+@keyframes christmas-glow { from { opacity: .24; } to { opacity: 1; } }
+html[data-theme="christmas"] .hub-hero {
+  border-color: #ad8b4d;
+  background: radial-gradient(ellipse at 2% 12%,#742f38 0%,transparent 49%),
+              radial-gradient(ellipse at 80% 78%,#25583f,transparent 55%),#092b20;
+}
+html[data-theme="christmas"] .hub-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: repeating-linear-gradient(105deg,#ae3443 0 14px,#ffedd1 14px 23px,#26734b 23px 37px,#e6bf6e 37px 45px);
+}
+html[data-theme="christmas"] .hub-button-primary {
+  background: #a83140;
+  border-color: #ce6969;
+  color: #fff8eb;
+}
+html[data-theme="christmas"] .hub-button-primary:hover { background: #bb3949; }
+html[data-theme="christmas"] .hub-shortcut { border-top: 2px solid #bb9459; }
+html[data-theme="christmas"] .hub-shortcut:first-child { border-top-color: #b94b55; }
+html[data-theme="christmas"] .hub-shortcut:nth-child(2) { border-top-color: #478b62; }
+html[data-theme="christmas"][data-appearance="dark"] {
+  --theme-bg: #071911;
+  --theme-panel: #0c291e;
+  --theme-panel-alt: #19392b;
+  --theme-line: #43513a;
+  --theme-accent: #ecc777;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="christmas"] .xmas-decor .xmas-snow-layer { display: none; }
+  html[data-theme="christmas"] .xmas-decor .xmas-lights::after { animation: none; }
+}

@@ -32677,7 +32677,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.14-mobile",
+    getAppVersion: async () => "0.2.15-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },
