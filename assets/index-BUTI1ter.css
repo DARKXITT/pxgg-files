@@ -7770,3 +7770,21 @@ html[data-theme="christmas"][data-appearance="dark"] {
   html[data-theme="christmas"] .xmas-decor .xmas-snow-layer { display: none; }
   html[data-theme="christmas"] .xmas-decor .xmas-lights::after { animation: none; }
 }
+
+/* A textura pertence à área de navegação. Continua visível quando o
+   sistema ou o modo de desempenho suspende os efeitos animados. */
+html[data-theme="christmas"] .app-shell .app-scroll {
+  --snow-dot: rgba(245, 251, 255, .72);
+  --snow-fine: rgba(222, 239, 248, .45);
+  background-image:
+    radial-gradient(circle at 21px 31px, var(--snow-dot) 1.6px, transparent 2.5px),
+    radial-gradient(circle at 83px 72px, var(--snow-fine) 1px, transparent 1.9px),
+    radial-gradient(circle at 127px 58px, var(--snow-dot) 1.1px, transparent 2px),
+    radial-gradient(circle at 49px 109px, var(--snow-fine) 2px, transparent 3px) !important;
+  background-size: 173px 181px, 131px 149px, 211px 227px, 289px 263px !important;
+  background-repeat: repeat !important;
+}
+html[data-theme="christmas"][data-appearance="light"] .app-scroll {
+  --snow-dot: rgba(96, 130, 147, .59);
+  --snow-fine: rgba(106, 146, 161, .41);
+}
