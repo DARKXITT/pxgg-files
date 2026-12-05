@@ -29831,6 +29831,11 @@ function App() {
   }
   const [playingMovie, setPlayingMovie] = reactExports.useState(null);
   const [movieLoading, setMovieLoading] = reactExports.useState(false);
+  const presencePage = session && account ? page : "Home";
+  const presenceMovie = session && account ? playingMovie?.item.name : void 0;
+  reactExports.useEffect(() => {
+    window.pxgg.updatePresence?.(presencePage, presenceMovie);
+  }, [presencePage, presenceMovie]);
   const [movieFullscreen, setMovieFullscreen] = reactExports.useState(false);
   const [authChecking, setAuthChecking] = reactExports.useState(true);
   const [updateState, setUpdateState] = reactExports.useState({ status: "unconfigured", message: "A verificar configuração de atualizações…" });
@@ -32692,7 +32697,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.17-mobile",
+    getAppVersion: async () => "0.2.19-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },
