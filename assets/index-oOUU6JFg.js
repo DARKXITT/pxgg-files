@@ -29817,6 +29817,11 @@ function App() {
   const [favorites, setFavorites] = reactExports.useState([]);
   const [feedbackItem, setFeedbackItem] = reactExports.useState(null);
   const feedbackNoticeShown = reactExports.useRef(false);
+  const [snowPaused, setSnowPaused] = reactExports.useState(() => localStorage.getItem("pxgg.snow.paused") === "true");
+  function toggleSnow() {
+    localStorage.setItem("pxgg.snow.paused", String(!snowPaused));
+    setSnowPaused(!snowPaused);
+  }
   const [playingMovie, setPlayingMovie] = reactExports.useState(null);
   const [movieLoading, setMovieLoading] = reactExports.useState(false);
   const [movieFullscreen, setMovieFullscreen] = reactExports.useState(false);
@@ -30261,7 +30266,7 @@ function App() {
   if (session && account && needsKey) return /* @__PURE__ */ jsxRuntimeExports.jsx(ActivationScreen, { onActivate: activateAccount, onLogout: () => void logout(), appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
   if (session && account && deviceState !== "trusted") return /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceAccessScreen, { error: deviceError, onAuthorize: authorizeDevice, onLogout: () => void logout(), appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
   if (!session || !account) return /* @__PURE__ */ jsxRuntimeExports.jsx(LoginScreen, { notice, onLogin: finishLogin, appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `app-shell ${isMobile ? "is-mobile" : "is-desktop"}`, children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { "data-snow-paused": snowPaused, className: `app-shell ${isMobile ? "is-mobile" : "is-desktop"}`, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "xmas-decor", "aria-hidden": "true", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-far" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "xmas-snow-layer snow-mid" }),
@@ -30357,7 +30362,10 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Themes" ? "Temas" : page === "Downloads" ? "Transferências" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "AgentsAI" ? "PXGG Agent" : page })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "top-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.81"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "top-actions", children: [
+          prefs.theme === "christmas" && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button snow-switch", onClick: toggleSnow, "aria-pressed": !snowPaused, title: snowPaused ? "Retomar a neve" : "Pausar a neve", "aria-label": snowPaused ? "Retomar a neve" : "Pausar a neve", children: "❄" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.81"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) })
+        ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(WindowControls, {})
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-scroll", children: page === "Home" ? /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -32677,7 +32685,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.16-mobile",
+    getAppVersion: async () => "0.2.17-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },

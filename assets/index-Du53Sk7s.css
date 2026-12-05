@@ -7788,3 +7788,18 @@ html[data-theme="christmas"][data-appearance="light"] .app-scroll {
   --snow-dot: rgba(96, 130, 147, .59);
   --snow-fine: rgba(106, 146, 161, .41);
 }
+
+/* Each endpoint is a whole number of tiles, so all four layers loop seamlessly. */
+@keyframes library-snowfall {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  50% { background-position: 12px 181px, -8px 74.5px, 16px 227px, -18px 394.5px; }
+  to { background-position: 0 362px, 0 149px, 0 454px, 0 789px; }
+}
+html[data-theme="christmas"] .app-shell .app-scroll {
+  animation: library-snowfall 14s linear infinite !important;
+}
+html[data-theme="christmas"] .app-shell[data-snow-paused="true"] .app-scroll,
+html[data-theme="christmas"] .app-shell[data-snow-paused="true"] .xmas-snow-layer {
+  animation-play-state: paused !important;
+}
+.snow-switch { -webkit-app-region: no-drag; }
