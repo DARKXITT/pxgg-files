@@ -27872,7 +27872,13 @@ async function readResponse(response) {
   if (!response.ok) throw new Error(body.message ?? body.msg ?? body.details ?? `Supabase respondeu HTTP ${response.status}.`);
   return body;
 }
+function ensureConfigured() {
+  if (!isSupabaseConfigured()) {
+    throw new Error("Supabase não configurado. Preenche VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env e recompila a app.");
+  }
+}
 async function authRequest(path, body, token) {
+  ensureConfigured();
   const response = await fetch(`${projectUrl}/auth/v1/${path}`, {
     method: "POST",
     headers: { apikey: anonKey, "Content-Type": "application/json", ...{} },
@@ -27921,6 +27927,7 @@ async function signOut(session) {
   await fetch(`${projectUrl}/auth/v1/logout`, { method: "POST", headers: { apikey: anonKey, Authorization: `Bearer ${session.access_token}` } }).catch(() => void 0);
 }
 async function rpc(name, args, session) {
+  ensureConfigured();
   const response = await fetch(`${projectUrl}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { apikey: anonKey, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
