@@ -27886,7 +27886,7 @@ function subscribeToCatalogChanges(session, onChange) {
     realtime: { params: { eventsPerSecond: 10 } }
   });
   client2.realtime.setAuth(session.access_token);
-  const catalogTables = ["mods", "download_links", "movies"];
+  const catalogTables = ["hub_categories", "zone_items", "mods", "download_links", "movies"];
   let channel = client2.channel(`pxgg-catalog-${session.user.id}`);
   for (const table of catalogTables) {
     channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, () => onChange(table));
@@ -27903,7 +27903,7 @@ async function readResponse(response) {
 }
 function ensureConfigured() {
   if (!isSupabaseConfigured()) {
-    throw new Error("Supabase não configurado. Preenche VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env e recompila a app.");
+    throw new Error("Supabase nao configurado. Preenche VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env e recompila a app.");
   }
 }
 async function authRequest(path, body, token) {
@@ -27921,7 +27921,7 @@ async function authRequest(path, body, token) {
 }
 async function signIn(email, password) {
   const result = await authRequest("token?grant_type=password", { email, password });
-  if (!result.access_token || !result.refresh_token || !result.user) throw new Error("A autenticação não devolveu uma sessão válida.");
+  if (!result.access_token || !result.refresh_token || !result.user) throw new Error("A autenticacao nao devolveu uma sessao valida.");
   return result;
 }
 async function sendPasswordRecovery(email) {
@@ -27949,7 +27949,7 @@ async function signUp(email, password, displayName) {
 async function refreshSession(session) {
   if (session.expires_at > Math.floor(Date.now() / 1e3) + 90) return session;
   const result = await authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
-  if (!result.access_token || !result.refresh_token || !result.user) throw new Error("A sessão expirou. Inicia sessão novamente.");
+  if (!result.access_token || !result.refresh_token || !result.user) throw new Error("A sessao expirou. Inicia sessao novamente.");
   return result;
 }
 async function signOut(session) {
@@ -27999,7 +27999,7 @@ function normalizeDeviceResult(value) {
     if (result.trusted === false || result.is_trusted === false) return { status: "key_required" };
   }
   const shape = Array.isArray(value) ? `lista com ${value.length} elementos` : value === null ? "null" : typeof value === "object" ? `objeto com campos: ${Object.keys(value).join(", ") || "nenhum"}` : typeof value;
-  throw new Error(`Resposta RPC de dispositivo incompatível (${shape}). Por segurança, a app só aceita status trusted explícito. Corrige as funções RPC do Supabase.`);
+  throw new Error(`Resposta RPC de dispositivo incompativel (${shape}). Por seguranca, a app so aceita status trusted explicito. Corrige as funcoes RPC do Supabase.`);
 }
 async function registerTrustedDevice(session, credential, deviceName) {
   const result = await rpc("register_trusted_device", { p_credential: credential, p_device_name: deviceName, p_platform: "Windows" }, session);
@@ -28041,7 +28041,7 @@ async function getAppAccount(session) {
     }
   }
   if (!rows) throw lastError;
-  if (!rows[0]) throw new Error("O perfil da app não foi encontrado. Aplica a migration PXGG no Supabase e volta a iniciar sessão.");
+  if (!rows[0]) throw new Error("O perfil da app nao foi encontrado. Aplica a migration PXGG no Supabase e volta a iniciar sessao.");
   return rows[0];
 }
 async function listCommunityProfiles(session) {
@@ -28076,12 +28076,12 @@ async function updateAppProfile(session, displayName, avatarUrl, extra) {
     body: JSON.stringify(payload)
   });
   const rows = await readResponse(response);
-  if (!rows[0]) throw new Error("O perfil não foi atualizado. Confirma a migration e as políticas de perfil no site.");
+  if (!rows[0]) throw new Error("O perfil nao foi atualizado. Confirma a migration e as politicas de perfil no site.");
   return rows[0];
 }
 async function uploadProfileBanner(session, file) {
   if (!file.type.startsWith("image/")) throw new Error("Escolhe um ficheiro de imagem.");
-  if (file.size > 8 * 1024 * 1024) throw new Error("O banner deve ter no máximo 8 MB.");
+  if (file.size > 8 * 1024 * 1024) throw new Error("O banner deve ter no maximo 8 MB.");
   const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
   const path = `${session.user.id}/banner-${Date.now()}.${extension}`;
   const response = await fetch(`${projectUrl}/storage/v1/object/profile-avatars/${path.split("/").map(encodeURIComponent).join("/")}`, {
@@ -28094,7 +28094,7 @@ async function uploadProfileBanner(session, file) {
 }
 async function uploadProfileAvatar(session, file) {
   if (!file.type.startsWith("image/")) throw new Error("Escolhe um ficheiro de imagem.");
-  if (file.size > 3 * 1024 * 1024) throw new Error("A imagem deve ter no máximo 3 MB.");
+  if (file.size > 3 * 1024 * 1024) throw new Error("A imagem deve ter no maximo 3 MB.");
   const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
   const path = `${session.user.id}/avatar-${Date.now()}.${extension}`;
   const response = await fetch(`${projectUrl}/storage/v1/object/profile-avatars/${path.split("/").map(encodeURIComponent).join("/")}`, {
@@ -28212,6 +28212,12 @@ function sourceTypeFor(url) {
     return "direct";
   }
 }
+function asText(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+function looksLikeVideo(url) {
+  return /\.(mp4|webm|m3u8|mov|m4v)(\?|#|$)/i.test(url) || /youtube\.com|youtu\.be|vimeo\.com/i.test(url);
+}
 async function getModRows(session) {
   try {
     return await rest("mods", "select=*&order=name.asc", session.access_token);
@@ -28245,7 +28251,8 @@ async function getModRows(session) {
 }
 async function listHubCategories(session) {
   try {
-    return await rest("hub_categories", "select=*&order=sort_order.asc,created_at.asc", session.access_token);
+    const rows = await rest("hub_categories", "select=*&order=sort_order.asc,created_at.asc", session.access_token);
+    return rows.map((row) => ({ ...row, section: row.section === "library" ? "library" : "categories" }));
   } catch (error) {
     const message = String(error).toLowerCase();
     if (message.includes("hub_categories") && (message.includes("does not exist") || message.includes("schema cache") || message.includes("pgrst205") || message.includes("404"))) {
@@ -28257,21 +28264,62 @@ async function listHubCategories(session) {
     throw error;
   }
 }
+async function listZoneItems(session) {
+  try {
+    const rows = await rest("zone_items", "select=*&order=sort_order.asc,created_at.desc", session.access_token);
+    return rows.map((row) => ({ ...row, meta: row.meta && typeof row.meta === "object" && !Array.isArray(row.meta) ? row.meta : {} }));
+  } catch (error) {
+    const message = String(error).toLowerCase();
+    if (message.includes("zone_items") && (message.includes("does not exist") || message.includes("schema cache") || message.includes("pgrst205") || message.includes("404"))) return [];
+    throw error;
+  }
+}
+function zoneItemToCatalogItem(item, zoneSlug) {
+  const fileUrl = asText(item.file_url);
+  const playback = asText(item.meta.playback_url) || asText(item.meta.video_url) || (asText(item.meta.media_kind) === "video" ? fileUrl : "");
+  const playable = Boolean(playback || looksLikeVideo(fileUrl));
+  const downloadable = Boolean(fileUrl) && !playable;
+  const sources = downloadable ? [{ type: sourceTypeFor(fileUrl), url: fileUrl, label: item.title || "Ficheiro" }] : [];
+  return {
+    id: item.id,
+    categoryId: zoneSlug,
+    name: item.title,
+    description: item.description ?? "",
+    version: item.version || "",
+    image: asText(item.image_url) || void 0,
+    tags: [asText(item.author), asText(item.meta.genre)].filter((value) => Boolean(value)),
+    sources,
+    media: playable ? { playbackUrl: playback || fileUrl || void 0, storagePath: asText(item.meta.storage_path) || void 0, durationMinutes: typeof item.meta.duration_minutes === "number" ? item.meta.duration_minutes : void 0 } : void 0,
+    install: downloadable ? installFor(fileUrl) : { type: "none" }
+  };
+}
 async function getCatalog(session) {
-  const [mods, links, movies] = await Promise.all([
+  const [hubCategories, zoneItems, mods, links, movies] = await Promise.all([
+    listHubCategories(session),
+    listZoneItems(session),
     getModRows(session),
-    rest("download_links", "select=id,mod_id,url,label,file_size,platform,created_at&order=created_at.asc", session.access_token),
+    rest("download_links", "select=id,mod_id,url,label,file_size,platform,created_at&order=created_at.asc", session.access_token).catch(() => []),
     rest("movies", "select=id,title,description,poster_url,video_url,storage_path,genre,duration_minutes,category_id,created_at&order=title.asc", session.access_token).catch((error) => {
       const message = String(error).toLowerCase();
       if (message.includes("movies") && (message.includes("does not exist") || message.includes("schema cache") || message.includes("pgrst205") || message.includes("404"))) return [];
       throw error;
     })
   ]);
+  const categoryById = new Map(hubCategories.map((category) => [category.id, category]));
+  const migratedModIds = new Set(zoneItems.map((item) => asText(item.meta.legacy_mod_id)).filter(Boolean));
+  const migratedMovieIds = new Set(zoneItems.map((item) => asText(item.meta.legacy_movie_id)).filter(Boolean));
+  const items = [];
+  for (const item of zoneItems) {
+    const zone = categoryById.get(item.zone_id);
+    const zoneSlug = zone?.slug || zone?.id || item.zone_id;
+    items.push(zoneItemToCatalogItem(item, zoneSlug));
+  }
   const linksByMod = /* @__PURE__ */ new Map();
   for (const link of links) {
     if (link.mod_id) linksByMod.set(link.mod_id, [...linksByMod.get(link.mod_id) ?? [], link]);
   }
-  const modItems = mods.map((mod) => {
+  for (const mod of mods) {
+    if (migratedModIds.has(mod.id)) continue;
     const modLinks = linksByMod.get(mod.id) ?? [];
     const directUrl = (mod.download_url ?? mod.file_url)?.trim();
     const sources = [
@@ -28279,7 +28327,7 @@ async function getCatalog(session) {
       ...modLinks.filter((link) => link.url !== directUrl).map((link) => ({ type: sourceTypeFor(link.url), url: link.url, label: [link.label, link.platform].filter(Boolean).join(" · ") || void 0 }))
     ];
     const image = (mod.cover_url || mod.image_url || "").trim() || void 0;
-    return {
+    items.push({
       id: mod.id,
       categoryId: (mod.category ?? "").trim() || "mods",
       name: mod.name,
@@ -28290,37 +28338,35 @@ async function getCatalog(session) {
       sizeBytes: modLinks.map((link) => parseSize(link.file_size)).find((size) => size !== void 0),
       sources,
       install: installFor(directUrl || modLinks[0]?.url)
-    };
-  });
-  const movieItems = movies.map((movie) => ({
-    id: `movie-${movie.id}`,
-    categoryId: (movie.category_id ?? "").trim() || "movies",
-    name: movie.title,
-    description: movie.description ?? "",
-    version: "",
-    image: movie.poster_url || void 0,
-    tags: [movie.genre].filter((value) => Boolean(value)),
-    sources: [],
-    media: { playbackUrl: movie.video_url || void 0, storagePath: movie.storage_path || void 0, durationMinutes: movie.duration_minutes ?? void 0 }
-  }));
-  const timestamps = [...mods, ...links, ...movies].map((row) => row.created_at).filter(Boolean).sort();
-  const hubCategories = await listHubCategories(session);
+    });
+  }
+  for (const movie of movies) {
+    if (migratedMovieIds.has(movie.id)) continue;
+    const playback = (movie.video_url ?? "").trim() || void 0;
+    const storagePath = (movie.storage_path ?? "").trim() || void 0;
+    items.push({
+      id: `movie-${movie.id}`,
+      categoryId: (movie.category_id ?? "").trim() || "movies",
+      name: movie.title,
+      description: movie.description ?? "",
+      version: "",
+      image: movie.poster_url || void 0,
+      tags: [movie.genre].filter((value) => Boolean(value)),
+      sources: [],
+      media: { playbackUrl: playback, storagePath, durationMinutes: movie.duration_minutes ?? void 0 }
+    });
+  }
+  const timestamps = [...zoneItems, ...mods, ...links, ...movies].map((row) => row.created_at).filter(Boolean).sort();
   const categories = hubCategories.map((category) => ({
     id: category.slug || category.id,
     name: category.name,
-    icon: category.icon || (category.kind === "movies" ? "clapperboard" : "puzzle"),
+    icon: category.icon || "folder",
     order: category.sort_order ?? 100,
-    kind: category.kind ?? (category.slug === "movies" ? "movies" : "mods"),
+    kind: category.kind === "movies" ? "movies" : category.kind === "mods" ? "mods" : void 0,
     section: category.section === "library" ? "library" : "categories"
   }));
-  return { schemaVersion: 1, updatedAt: timestamps.at(-1) ?? (/* @__PURE__ */ new Date()).toISOString(), categories, items: [...modItems, ...movieItems] };
+  return { schemaVersion: 1, updatedAt: timestamps.at(-1) ?? (/* @__PURE__ */ new Date()).toISOString(), categories, items };
 }
-/**
- * @license lucide-react v0.468.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
 /**
  * @license lucide-react v0.468.0 - ISC
  *
@@ -28642,6 +28688,17 @@ const Download = createLucideIcon("Download", [
   ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
   ["polyline", { points: "7 10 12 15 17 10", key: "2ggqvy" }],
   ["line", { x1: "12", x2: "12", y1: "15", y2: "3", key: "1vk2je" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const ExternalLink = createLucideIcon("ExternalLink", [
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
 ]);
 /**
  * @license lucide-react v0.468.0 - ISC
@@ -28974,6 +29031,22 @@ const Settings2 = createLucideIcon("Settings2", [
   ["path", { d: "M14 17H5", key: "gfn3mx" }],
   ["circle", { cx: "17", cy: "17", r: "3", key: "18b49y" }],
   ["circle", { cx: "7", cy: "7", r: "3", key: "dfmy0x" }]
+]);
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const Settings = createLucideIcon("Settings", [
+  [
+    "path",
+    {
+      d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
+      key: "1qme2f"
+    }
+  ],
+  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
 ]);
 /**
  * @license lucide-react v0.468.0 - ISC
@@ -29754,14 +29827,32 @@ function HomeDashboard({ catalog, downloads, account, appVersion, canUseAgent, o
     ] })
   ] });
 }
-const pxggLogo = "" + new URL("pxgg-logo-bN71e_in.png", import.meta.url).href;
+const pxggLogo = "" + new URL("pxgg-logo-Bkyh5ENl.png", import.meta.url).href;
 const navItems = [
   { label: "Home", icon: House, title: "Início" },
   { label: "Movies", icon: Clapperboard, title: "Filmes" },
   { label: "Mods", icon: PackageOpen, title: "MODs" }
 ];
-function getCategoryCount(items, catalog, category) {
-  return items.filter((item) => catalogKind(catalog, item.categoryId) === (category === "Movies" ? "movies" : "mods")).length;
+function getCategoryCount(items, _catalog, category) {
+  const bucket = category === "Movies" ? "movies" : "mods";
+  return items.filter((item) => item.categoryId === bucket).length;
+}
+function isDirectDownloadUrl(raw) {
+  try {
+    const u = new URL(raw);
+    if (u.pathname.includes("/storage/v1/object/public/")) return true;
+    if (u.hostname === "github.com" && /\/releases\/download\//.test(u.pathname)) return true;
+    if (u.hostname === "raw.githubusercontent.com" || u.hostname === "objects.githubusercontent.com") return true;
+    return /\.(zip|7z|rar|exe|msi|apk|aab|pak|dll|jar|tar|gz|tgz|xz|bz2|iso|bin|dmg|deb|rpm|appimage|nupkg|unitypackage|fbx|blend|psd|png|jpg|jpeg|webp|gif|avif|svg|pdf|txt|csv|json|xml|lua|js|ts|py|cs|rbxm|rbxl|rbxlx|mp3|wav|ogg|flac)(\?|#|$)/i.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+function shouldOpenCatalogSource(source) {
+  if (!source?.url) return false;
+  if (source.type === "github") return false;
+  if (source.type !== "direct") return true;
+  return !isDirectDownloadUrl(source.url);
 }
 const THEME_OPTIONS = [
   {
@@ -29774,7 +29865,7 @@ const THEME_OPTIONS = [
   {
     id: "ocean",
     name: "Oceano",
-    description: "Azul mineral com verde água luminoso.",
+    description: "Azul mineral com verde agua luminoso.",
     dark: { bg: "#06141b", panel: "#0d2a35", line: "rgba(55,168,146,.5)", text: "#e9f8fa", accent: "#22a6b3", accent2: "#5fd0b0" },
     light: { bg: "#eef7f8", panel: "#ffffff", line: "rgba(8,127,145,.35)", text: "#1d3941", accent: "#087f91", accent2: "#37a892" }
   },
@@ -29787,15 +29878,15 @@ const THEME_OPTIONS = [
   },
   {
     id: "forest",
-    name: "Floresta",
-    description: "Sálvia, verde profundo e lima suave.",
+    name: "Florest?",
+    description: "Salvia, verde profundo e lima suave.",
     dark: { bg: "#08150d", panel: "#122a1a", line: "rgba(133,185,96,.5)", text: "#f1f8ec", accent: "#4f9a63", accent2: "#85b960" },
     light: { bg: "#f0f7ef", panel: "#ffffff", line: "rgba(52,123,74,.35)", text: "#213822", accent: "#347b4a", accent2: "#609b3e" }
   },
   {
     id: "midnight",
     name: "Grafite",
-    description: "Ardósia azul com apontamentos elétricos.",
+    description: "Ardosia azul com apontamentos eletricos.",
     dark: { bg: "#080d18", panel: "#121d33", line: "rgba(40,164,184,.5)", text: "#eaf0ff", accent: "#386fca", accent2: "#28a4b8" },
     light: { bg: "#eef2f6", panel: "#ffffff", line: "rgba(64,100,140,.35)", text: "#1d2e44", accent: "#2563eb", accent2: "#3b82f6" }
   }
@@ -29851,10 +29942,10 @@ function App() {
   const [needsKey, setNeedsKey] = reactExports.useState(false);
   const [deviceState, setDeviceState] = reactExports.useState("loading");
   const [deviceCredential, setDeviceCredential] = reactExports.useState(null);
-  const deviceStateRef = reactExports.useRef(deviceState);
+  const deviceSef = reactExports.useRef(deviceState);
   const deviceCredentialRef = reactExports.useRef(deviceCredential);
   const updateDeviceState = (value) => {
-    deviceStateRef.current = value;
+    deviceSef.current = value;
     setDeviceState(value);
   };
   const updateDeviceCredential = (value) => {
@@ -29876,13 +29967,13 @@ function App() {
   const [movieLoading, setMovieLoading] = reactExports.useState(false);
   const [detectedTitle, setDetectedTitle] = reactExports.useState("");
   const presencePage = session && account ? playingMovie ? "Movies" : page === "Category" ? catalogKind(catalog, categoryFilter ?? "") === "movies" ? "Movies" : "Mods" : page : "Home";
-  const presenceMovie = session && account ? playingMovie ? playingMovie.item.tags.some((tag) => /^site$/i.test(tag)) || /pobre\s*flix|xilften/i.test(playingMovie.item.name) ? detectedTitle : detectedTitle || playingMovie.item.name : void 0 : void 0;
+  const presenceMovie = session && account ? playingMovie ? playingMovie.item.tags.some((tag) => /^site$/i.test(tag)) || /pobre\\s*flix|xilften/i.test(playingMovie.item.name) ? detectedTitle : detectedTitle || playingMovie.item.name : void 0 : void 0;
   reactExports.useEffect(() => {
     window.pxgg.updatePresence?.(presencePage, presenceMovie);
   }, [presencePage, presenceMovie]);
   const [movieFullscreen, setMovieFullscreen] = reactExports.useState(false);
   const [authChecking, setAuthChecking] = reactExports.useState(true);
-  const [updateState, setUpdateState] = reactExports.useState({ status: "unconfigured", message: "A verificar configuração de atualizações…" });
+  const [updateState, setUpdateState] = reactExports.useState({ status: "unconfigured", message: "A verificar configuração de atualizações..." });
   const [appVersion, setAppVersion] = reactExports.useState("");
   const [passwordRecovery, setPasswordRecovery] = reactExports.useState(null);
   const [startupReady, setStartupReady] = reactExports.useState(false);
@@ -30023,7 +30114,7 @@ function App() {
     const timer = window.setInterval(() => {
       void (async () => {
         const current = await refreshSession(session);
-        if (deviceStateRef.current === "trusted" && deviceCredentialRef.current) {
+        if (deviceSef.current === "trusted" && deviceCredentialRef.current) {
           const deviceStatus = await registerTrustedDevice(current, deviceCredentialRef.current, "PXGG Hub · Windows");
           if (deviceStatus.status !== "trusted") {
             if (alive) {
@@ -30037,12 +30128,12 @@ function App() {
           setSession(current);
           localStorage.setItem("pxgg.supabase.session", JSON.stringify(current));
         }
-        if (accountAuthorized && deviceStateRef.current === "trusted") {
+        if (accountAuthorized && deviceSef.current === "trusted") {
           const nextCatalog = await getCatalog(current);
           announceCatalogDiff(catalogRef.current, nextCatalog);
           setCatalog(nextCatalog);
         }
-        if (deviceStateRef.current === "trusted" && deviceCredentialRef.current) await refreshDeviceLists(current, deviceCredentialRef.current);
+        if (deviceSef.current === "trusted" && deviceCredentialRef.current) await refreshDeviceLists(current, deviceCredentialRef.current);
       })().catch(() => void 0);
     }, 15e3);
     return () => {
@@ -30062,9 +30153,9 @@ function App() {
   async function authorizeDevice(key) {
     if (!session) throw new Error("Inicia sessão antes de autorizar este dispositivo.");
     const credential = await window.pxgg.getDeviceCredential();
-    if (!credential) throw new Error("Credencial local do dispositivo indisponível. Sai e volta a iniciar sessão.");
+    if (!credential) throw new Error("Credencial local do dispositivo indispon.vel. Sai e volta a iniciar sessão.");
     const result = await authorizeDeviceWithKey(session, key, credential, "PXGG Hub · Windows");
-    if (result.status !== "trusted") throw new Error("A key não foi aceite para esta conta.");
+    if (result.status !== "trusted") throw new Error("A key não foi aceite para està conta.");
     updateDeviceState("trusted");
     setDeviceError("");
     setAccount(await getAppAccount(session));
@@ -30072,7 +30163,7 @@ function App() {
     if ((await getAppAccount(session)).authorized) setCatalog(await getCatalog(session));
   }
   async function revokeDevice(deviceId) {
-    if (!session || !deviceCredential) throw new Error("A sessão ou o dispositivo confiável não está disponível.");
+    if (!session || !deviceCredential) throw new Error("A sessão ou o dispositivo confiavel não está dispon.vel.");
     await revokeTrustedDevice(session, deviceCredential, deviceId);
     const current = await registerTrustedDevice(session, deviceCredential, "PXGG Hub · Windows");
     if (current.status !== "trusted") {
@@ -30118,7 +30209,7 @@ function App() {
       }).catch((error) => {
         if (alive && !feedbackNoticeShown.current) {
           feedbackNoticeShown.current = true;
-          setNotice(`As avaliações ainda não estão disponíveis: ${String(error)}`);
+          setNotice(`As avaliações ainda não està disponíveis: ${String(error)}`);
         }
       });
       void listFavorites(session).then((value) => {
@@ -30153,13 +30244,13 @@ function App() {
     void window.pxgg.getPreferences().then((value) => {
       if (!alive) return;
       const seasonal = localStorage.getItem("pxgg.christmas.theme");
-      const migrated = seasonal === "2" ? value : { ...value, theme: "christmas" };
+      const mig = seasonal === "2" ? value : { ...value, theme: "christmas" };
       if (seasonal !== "2") {
         localStorage.setItem("pxgg.christmas.theme", "2");
-        void window.pxgg.savePreferences(migrated).catch(() => {
+        void window.pxgg.savePreferences(mig).catch(() => {
         });
       }
-      setPrefs(migrated);
+      setPrefs(mig);
       setPrefsLoaded(true);
     }).catch(() => {
       if (alive) setPrefsLoaded(true);
@@ -30180,9 +30271,9 @@ function App() {
     setSession(next);
     setAuthChecking(true);
   }
-  async function activateAccount(key) {
+  async function acticcount(key) {
     if (!session) throw new Error("Inicia sessão antes de ativar a conta.");
-    if (!await verifyAccessKey(session, key)) throw new Error("A key é inválida ou já foi usada por outra pessoa.");
+    if (!await verifyAccessKey(session, key)) throw new Error("A key e invalida ou já foi usada por outra pessoa.");
     const profile = await getAppAccount(session);
     if (!profile.authorized) throw new Error("A key foi aceite, mas a conta ainda não está autorizada. Tenta novamente dentro de instantes.");
     if (deviceState !== "trusted") await authorizeDevice(key);
@@ -30211,7 +30302,7 @@ function App() {
     try {
       setPrefs(await window.pxgg.savePreferences(updated));
     } catch (e) {
-      setNotice(`Não foi possível guardar a aparência: ${String(e)}`);
+      setNotice(`Não foi possível guardar a aparencia: ${String(e)}`);
     }
   }
   const announceCatalogDiff = (previous, next) => {
@@ -30229,7 +30320,7 @@ function App() {
     const affected = added[0] ?? updated ?? removed;
     if (affected) {
       const action = added.length > 0 ? "Adicionado" : updated ? "Atualizado" : "Removido";
-      void window.pxgg.showAppNotification(affected.categoryId, getCatalogCategoryLabel(catalog, affected.categoryId), affected.name, action).catch(() => void 0);
+      void window.pxgg.showAppNotification(affected.categoryId, getCategoryLabel(catalog, affected.categoryId), affected.name, action).catch(() => void 0);
     }
   };
   const navigate = (next) => {
@@ -30249,9 +30340,13 @@ function App() {
   const startCatalogItem = async (item) => {
     try {
       const source = item.sources[0];
-      if (source?.type === "external" && source.url) {
+      if (!source?.url) {
+        setNotice("Este item não tem link/ficheiro disponível.");
+        return;
+      }
+      if (shouldOpenCatalogSource(source)) {
         await window.pxgg.openExternal(source.url);
-        setNotice("O Google Drive abriu no navegador. Inicia o download nessa página.");
+        setNotice("O link foi aberto no navegador.");
         return;
       }
       await window.pxgg.startDownload(item);
@@ -30317,11 +30412,11 @@ function App() {
   const overallProgress = activeDownloads.length ? activeDownloads.reduce((sum, d) => sum + d.percent, 0) / activeDownloads.length : 0;
   if (!startupReady) return /* @__PURE__ */ jsxRuntimeExports.jsx(StartupUpdateScreen, { state: updateState, appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
   if (passwordRecovery) return /* @__PURE__ */ jsxRuntimeExports.jsx(PasswordRecoveryScreen, { payload: passwordRecovery, onBack: () => setPasswordRecovery(null), appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
-  if (authChecking) return /* @__PURE__ */ jsxRuntimeExports.jsx(AuthFrame, { eyebrow: "PXGG HUB · SESSÃO", title: "A ligar ao servidor…", description: "A verificar a tua sessão e a sincronizar a biblioteca.", foot: "A preparar o teu espaço seguro.", appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-boot-status", children: [
+  if (authChecking) return /* @__PURE__ */ jsxRuntimeExports.jsx(AuthFrame, { eyebrow: "PXGG HUB · SESSÃO", title: "A ligar ao servidor...", description: "A verificar a tua sessão e a sincronizar a biblioteca.", foot: "A preparar o teu espaço seguro.", appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-boot-status", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "auth-spinner", size: 18 }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "A sincronizar biblioteca…" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "A sincronizar biblioteca..." })
   ] }) });
-  if (session && account && needsKey) return /* @__PURE__ */ jsxRuntimeExports.jsx(ActivationScreen, { onActivate: activateAccount, onLogout: () => void logout(), appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
+  if (session && account && needsKey) return /* @__PURE__ */ jsxRuntimeExports.jsx(ActivationScreen, { onActivate: acticcount, onLogout: () => void logout(), appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
   if (session && account && deviceState !== "trusted") return /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceAccessScreen, { error: deviceError, onAuthorize: authorizeDevice, onLogout: () => void logout(), appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
   if (!session || !account) return /* @__PURE__ */ jsxRuntimeExports.jsx(LoginScreen, { notice, onLogin: finishLogin, appearance, onToggleAppearance: () => void toggleAppearance(), appearanceReady: prefsLoaded });
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { "data-snow-paused": snowPaused, className: `app-shell ${isMobile ? "is-mobile" : "is-desktop"}`, children: [
@@ -30337,7 +30432,7 @@ function App() {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "brand", onClick: () => {
         setPage("Home");
         if (isMobile) setMobileMenuOpen(false);
-      }, "aria-label": "PXGG Hub, início", children: [
+      }, "aria-label": "PXGG Hub, inicio", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(BrandSymbol, {}),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "brand-name", children: [
           "PXGG",
@@ -30406,12 +30501,12 @@ function App() {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-spacer" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quick-orb-row", "aria-label": "Atalhos do Hub", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `quick-orb ${page === "Config" ? "active" : ""}`, onClick: () => navigate("Config"), title: "Definições", "aria-label": "Definições", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "⚙️" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `quick-orb ${page === "Config" ? "active" : ""}`, onClick: () => navigate("Config"), title: "Definições", "aria-label": "Definições", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 18, "aria-hidden": "true" }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `quick-orb ${page === "Downloads" ? "active" : ""}`, onClick: () => navigate("Downloads"), title: "Transferências", "aria-label": "Transferências", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "⬇️" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 18, "aria-hidden": "true" }),
           activeDownloads.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "orb-badge", children: activeDownloads.length })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `quick-orb ${page === "Themes" ? "active" : ""}`, onClick: () => navigate("Themes"), title: "Temas", "aria-label": "Temas", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "🎨" }) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `quick-orb ${page === "Themes" ? "active" : ""}`, onClick: () => navigate("Themes"), title: "Temas", "aria-label": "Temas", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Palette, { size: 18, "aria-hidden": "true" }) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-row", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "profile-user-button", onClick: () => setProfileOpen(true), "aria-label": "Editar perfil", title: "Editar perfil", children: [
@@ -30444,8 +30539,8 @@ function App() {
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "top-actions", children: [
-          prefs.theme === "christmas" && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button snow-switch", onClick: toggleSnow, "aria-pressed": !snowPaused, title: snowPaused ? "Retomar a neve" : "Pausar a neve", "aria-label": snowPaused ? "Retomar a neve" : "Pausar a neve", children: "❄" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.81"} — Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) })
+          prefs.theme === "christmas" && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `icon-button snow-switch ${snowPaused ? "is-paused" : ""}`, onClick: toggleSnow, "aria-pressed": !snowPaused, title: snowPaused ? "Retomar a neve" : "Pausar a neve", "aria-label": snowPaused ? "Retomar a neve" : "Pausar a neve", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Snowflake, { size: 16 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", title: "Ajuda", onClick: () => setNotice(`PXGG Hub v${appVersion || "0.1.81"} - Para suporte ou pedidos de conteúdos, contacta o administrador.`), children: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 17 }) })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(WindowControls, {})
       ] }),
@@ -30472,7 +30567,7 @@ function App() {
               page === "Config" ? "Preferências" : page === "Themes" ? "Temas" : page === "Community" ? "Comunidade" : page === "AgentsAI" ? "PXGG Agent" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "Category" ? activeCategory?.name ?? "Categoria" : page,
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "accent-dot", children: "." })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Category" ? "Tudo o que foi publicado nesta categoria do PXGG Hub." : page === "Movies" ? "Filmes para ver diretamente no PXGG Hub." : page === "Mods" ? "Conteúdo, mods e personalizações para a tua biblioteca." : page === "Themes" ? "Escolhe o tema e vê uma pré-visualização pequena do Hub no modo claro ou escuro." : page === "Community" ? "Encontra quem está no PXGG Hub e adiciona pessoas à tua lista de amigos." : page === "AgentsAI" ? "O teu agente de código autónomo no desktop. Desenvolve com IA, executa ferramentas nativas e gere projetos com total privacidade." : "Define como o PXGG Hub funciona no teu PC." })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Category" ? "Tudo o que foi publicado nesta categcategoria do PXGG Hub." : page === "Movies" ? "Filmes para ver diretamente no PXGG Hub." : page === "Mods" ? "Conteúdo, mods e personalizações para a tua biblioteca." : page === "Themes" ? "Escolhe o tema e ve uma pré-visualização pequena do Hub no modo claro ou escuro." : page === "Community" ? "Encontra quem está no PXGG Hub e adiciona pessoas à tua lista de amigos." : page === "AgentsAI" ? "O teu agente de código autónomo no desktop. Desenvolve com IA, executa ferramentas nativas e gere projetos com total privacidade." : "Define como o PXGG Hub funciona no teu PC." })
           ] }),
           ["Movies", "Mods", "Category", "Community", "AgentsAI"].includes(page) && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "search-box", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 16 }),
@@ -30484,7 +30579,7 @@ function App() {
                 placeholder: page === "Category" ? "Pesquisar nesta categoria..." : page === "Movies" ? "Pesquisar filmes..." : page === "Community" ? "Pesquisar membros..." : page === "AgentsAI" ? "Pesquisar recursos do PXGG Agent..." : "Pesquisar mods..."
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "Ctrl K" })
           ] })
         ] }),
         page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" || page === "Category" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, filter: categoryFilter, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPanel, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -30529,7 +30624,7 @@ function App() {
           }
         },
         "aria-label": "PXGG Agent",
-        title: "PXGG Agent — Inteligência Artificial Nativa no Desktop",
+        title: "PXGG Agent - Inteligencia Artificial Nativa no Desktop",
         children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fab-glow-backdrop" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fab-icon-box", children: [
@@ -30551,7 +30646,7 @@ function App() {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "dock-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 17 }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "dock-copy", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: activeDownloads.length ? `${activeDownloads.length} transferência${activeDownloads.length === 1 ? "" : "s"} ativa${activeDownloads.length === 1 ? "" : "s"}` : "Transferências recentes" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: activeDownloads.length ? `${Math.round(overallProgress)}% concluído · ${downloads.filter((d) => d.status === "completed").length} concluída(s)` : `${downloads.filter((d) => d.status === "completed").length} concluída(s) · ver histórico` }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: activeDownloads.length ? `${Math.round(overallProgress)}% conclu.do · ${downloads.filter((d) => d.status === "completed").length} conclu.da(s)` : `${downloads.filter((d) => d.status === "completed").length} conclu.da(s) · ver hist.rico` }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "dock-progress", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: `${overallProgress}%` } }) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "dock-open", children: [
@@ -30568,7 +30663,7 @@ function App() {
     profileOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileDialog, { session, account, onClose: () => setProfileOpen(false), onSave: saveProfile }),
     movieLoading && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "movie-loading", role: "status", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "auth-spinner", size: 18 }),
-      " A preparar reprodução…"
+      " A preparar reprodução..."
     ] }),
     notice && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "toast", role: "status", onClick: () => setNotice(""), children: [
       notice,
@@ -30603,8 +30698,8 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
   const updating = state.status === "available" || downloading || state.status === "downloaded";
   const percent = state.status === "downloaded" ? 100 : Math.max(0, Math.min(100, Math.floor(state.percent ?? 0)));
   const showMeter = downloading || state.status === "downloaded";
-  const title = updating ? "A atualizar o PXGG Hub…" : "A procurar atualizações…";
-  const description = state.message ?? "A confirmar que tens a versão mais recente antes de iniciar.";
+  const title = updating ? "A atualizar o PXGG Hub..." : "A procurar atualizações...";
+  const description = state.message ?? "A confirmar que tens a vers.o mais recente antes de iniciar.";
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("main", { className: "update-screen", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-ambient", "aria-hidden": "true", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}),
@@ -30625,7 +30720,7 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
       showMeter && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "update-meter", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "update-track", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: `${percent}%` } }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "update-meta", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar…" : "a transferir" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: state.status === "downloaded" ? "A instalar..." : "a transferir" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
             percent,
             "%"
@@ -30644,17 +30739,17 @@ function StartupUpdateScreen({ state, appearance, onToggleAppearance, appearance
 function passwordRequirementError(password) {
   const missing = [];
   if (password.length < 12) missing.push("12 caracteres");
-  if (!/[a-z]/.test(password)) missing.push("uma letra minúscula");
-  if (!/[A-Z]/.test(password)) missing.push("uma letra maiúscula");
+  if (!/[a-z]/.test(password)) missing.push("uma letra minuscula");
+  if (!/[A-Z]/.test(password)) missing.push("uma letra maiuscula");
   if (!/[0-9]/.test(password)) missing.push("um número");
-  if (!/[^A-Za-z0-9\s]/.test(password)) missing.push("um símbolo");
+  if (!/[^A-Za-z0-9\s]/.test(password)) missing.push("um simbolo");
   return missing.length ? `A palavra-passe precisa de incluir ${missing.join(", ")}.` : void 0;
 }
 function authErrorMessage(error) {
   const message = error instanceof Error ? error.message : String(error);
   const normalized = message.toLowerCase();
-  if (normalized.includes("over_email_send_rate_limit") || normalized.includes("email rate limit exceeded") || normalized.includes("email rate limit")) return "O Supabase atingiu o limite de emails deste projeto. O serviço de email padrão permite apenas 2 emails por hora. Configura um servidor SMTP próprio nas definições de Auth do Supabase e tenta novamente mais tarde.";
-  if (normalized.includes("email_address_not_authorized") || normalized.includes("email address not authorized")) return "O serviço de email padrão do Supabase só envia para endereços da equipa do projeto. Configura SMTP próprio no Supabase para enviar emails aos utilizadores.";
+  if (normalized.includes("over_email_send_limit") || normalized.includes("email rate limit exceeded") || normalized.includes("email rate limit")) return "O Supabase atingiu o limite de emails deste projeto. O serviço de email padrão permite apenas 2 emails por hora. Configura um servidor SMTP pr.prio nas definições de Auth do Supabase e tenta novamente mais tarde.";
+  if (normalized.includes("email_address_not_authorized") || normalized.includes("email address not authorized")) return "O serviço de email padrão do Supabase só envia para endereços da equipa do projeto. Configura SMTP pr.prio no Supabase para enviar emails aos utilizadores.";
   return message;
 }
 function AppearanceToggle({ appearance, onToggle, disabled = false }) {
@@ -30695,7 +30790,7 @@ function AuthFrame({ eyebrow, title, description, foot, appearance, onToggleAppe
             /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
             /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "Sempre contigo." })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Um espaço feito para a tua crew. Sincronizado, rápido e disponível em qualquer dispositivo autorizado." }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Um espaco feito para a tua crew. Sincronizado, rápido e dispon.vel em qualquer dispositivo autorizado." }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-brand-pills", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(PackageOpen, { size: 14 }),
@@ -30707,7 +30802,7 @@ function AuthFrame({ eyebrow, title, description, foot, appearance, onToggleAppe
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 14 }),
-              " Acesso por key"
+              " Acessó por key"
             ] })
           ] })
         ] }),
@@ -30758,7 +30853,7 @@ function LoginScreen({ notice, onLogin, appearance, onToggleAppearance, appearan
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail)) throw Error("Introduz um endereço de email válido.");
         const passwordProblem = passwordRequirementError(password);
         if (passwordProblem) throw Error(passwordProblem);
-        if (!await emailConfirmationEnabled()) throw Error("O projeto está a permitir registos sem confirmar o email. Ativa a confirmação de email nas definições de autenticação do Supabase antes de criar contas.");
+        if (!await emailConfirmationEnabled()) throw Error("O projeto está a permitir registos sem confirmar o email. Ativa a confirmacao de email nas definições de autenticação do Supabase antes de criar contas.");
         const created = await signUp(normalizedEmail, password, displayName.trim());
         if (created) {
           onLogin(created);
@@ -30786,7 +30881,7 @@ function LoginScreen({ notice, onLogin, appearance, onToggleAppearance, appearan
     B(true);
     try {
       await sendPasswordRecovery(email);
-      S("Se existir uma conta com este email, receberás uma mensagem com os passos para redefinir a palavra-passe. Abre o link no mesmo PC com o PXGG Hub instalado.");
+      S("Se existir uma conta com està email, receberas uma mensagem com os passos para redefinir a palavra-passe. Abre o link no mesmo PC com o PXGG Hub instalação.");
     } catch (e) {
       E(authErrorMessage(e));
     } finally {
@@ -30800,7 +30895,7 @@ function LoginScreen({ notice, onLogin, appearance, onToggleAppearance, appearan
     P("");
     SP(false);
   };
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(AuthFrame, { eyebrow: register ? "CRIAR CONTA" : "BEM-VINDO DE VOLTA", title: register ? "Cria a tua conta" : "Entra no teu Hub", description: register ? "Cria o teu acesso para sincronizar a biblioteca PXGG." : "Inicia sessão para abrir a tua biblioteca e sincronizar os teus conteúdos.", foot: "A tua conta e os teus dispositivos são protegidos pelo PXGG Hub.", appearance, onToggleAppearance, appearanceReady, children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(AuthFrame, { eyebrow: register ? "CRIAR CONTA" : "BEM-VINDO DE VOLTA", title: register ? "Cria a tua conta" : "Entra no teu Hub", description: register ? "Cria o teu acesso para sincronizar a biblioteca PXGG." : "Inicia sessão para abrir a tua biblioteca e sincronizar os teus conteúdos.", foot: "A tua conta e os teus dispositivos sao proteçãos pelo PXGG Hub.", appearance, onToggleAppearance, appearanceReady, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "auth-form", onSubmit: (e) => void submit(e), children: [
       register && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "auth-field", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Nome visível" }),
@@ -30826,10 +30921,10 @@ function LoginScreen({ notice, onLogin, appearance, onToggleAppearance, appearan
       ] }),
       register && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-password-rules", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: password.length >= 12 ? "valid" : "", children: "12 ou mais caracteres" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[A-Z]/.test(password) ? "valid" : "", children: "Uma letra maiúscula" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[a-z]/.test(password) ? "valid" : "", children: "Uma letra minúscula" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[A-Z]/.test(password) ? "valid" : "", children: "Uma letra maiuscula" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[a-z]/.test(password) ? "valid" : "", children: "Uma letra minuscula" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[0-9]/.test(password) ? "valid" : "", children: "Um número" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[^A-Za-z0-9\s]/.test(password) ? "valid" : "", children: "Um símbolo" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[^A-Za-z0-9\s]/.test(password) ? "valid" : "", children: "Um simbolo" })
       ] }),
       error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-alert", role: "alert", children: error }),
       success && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-success", role: "status", children: [
@@ -30838,7 +30933,7 @@ function LoginScreen({ notice, onLogin, appearance, onToggleAppearance, appearan
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button auth-submit", disabled: busy, children: busy ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "auth-spinner", size: 16 }),
-        register ? "A criar conta…" : "A iniciar sessão…"
+        register ? "A criar conta..." : "A iniciar sessão..."
       ] }) : register ? "Criar conta" : "Iniciar sessão" })
     ] }),
     !register && /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "auth-forgot-link", type: "button", disabled: busy, onClick: () => void forgotPassword(), children: "Esqueci-me da palavra-passe" }),
@@ -30881,7 +30976,7 @@ function PasswordRecoveryScreen({ payload, onBack, appearance, onToggleAppearanc
       setBusy(false);
     }
   }
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(AuthFrame, { eyebrow: "RECUPERAÇÃO DE CONTA", title: "Define uma nova palavra-passe", description: "Escolhe uma palavra-passe segura para voltares a aceder ao PXGG Hub.", foot: "O link de recuperação é temporário e só pode ser utilizado uma vez.", appearance, onToggleAppearance, appearanceReady, children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(AuthFrame, { eyebrow: "RECUPERAÇÃO DE CONTA", title: "Define uma nova palavra-passe", description: "Escolhe uma palavra-passe segura para voltares a aceder ao PXGG Hub.", foot: "O link de recuperação e temporário e só pode ser utilizado uma vez.", appearance, onToggleAppearance, appearanceReady, children: [
     success ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-success recovery-success", role: "status", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 18 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: success })
@@ -30902,17 +30997,17 @@ function PasswordRecoveryScreen({ payload, onBack, appearance, onToggleAppearanc
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "auth-password-rules", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: password.length >= 12 ? "valid" : "", children: "12 ou mais caracteres" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[A-Z]/.test(password) ? "valid" : "", children: "Uma letra maiúscula" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[a-z]/.test(password) ? "valid" : "", children: "Uma letra minúscula" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[A-Z]/.test(password) ? "valid" : "", children: "Uma letra maiuscula" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[a-z]/.test(password) ? "valid" : "", children: "Uma letra minuscula" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[0-9]/.test(password) ? "valid" : "", children: "Um número" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[^A-Za-z0-9\s]/.test(password) ? "valid" : "", children: "Um símbolo" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: /[^A-Za-z0-9\s]/.test(password) ? "valid" : "", children: "Um simbolo" })
       ] }),
       error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-alert", role: "alert", children: error }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button auth-submit", disabled: busy, children: busy ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "auth-spinner", size: 16 }),
-        "A guardar…"
+        "A guardar..."
       ] }) : "Alterar palavra-passe" })
-    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-alert", role: "alert", children: error || "O link de recuperação é inválido ou expirou. Pede um email novo." }),
+    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-alert", role: "alert", children: error || "O link de recuperação e invalido ou expirou. Pede um email novo." }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "auth-mode-switch recovery-back", type: "button", onClick: onBack, children: "Voltar ao início de sessão" })
   ] });
 }
@@ -30944,7 +31039,7 @@ function ActivationScreen({ onActivate, onLogout, appearance, onToggleAppearance
       error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-alert", role: "alert", children: error }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button auth-submit", disabled: busy, children: busy ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "auth-spinner", size: 16 }),
-        "A validar…"
+        "A validar..."
       ] }) : "Ativar conta" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "auth-logout-link", onClick: onLogout, children: "Sair desta conta" })
@@ -30979,7 +31074,7 @@ function DeviceAccessScreen({ error, onAuthorize, onLogout, appearance, onToggle
       formError && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-alert", role: "alert", children: formError }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button auth-submit", disabled: busy, children: busy ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { className: "auth-spinner", size: 16 }),
-        "A validar…"
+        "A validar..."
       ] }) : "Autorizar este dispositivo" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "auth-logout-link", onClick: onLogout, children: "Sair desta conta" })
@@ -31045,7 +31140,7 @@ function CatalogItemCover({ item, icon: Icon2, isMovie }) {
       }
     ) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "item-cover-placeholder", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 32 }) }),
     isMovie && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "movie-play-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 18, fill: "currentColor" }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "item-version", children: isMovie && duration ? `${duration} min` : item.version ? `v${item.version}` : "" })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "item-vers.on", children: isMovie && duration ? `${duration} min` : item.version ? `v${item.version}` : "" })
   ] });
 }
 function catalogKind(catalog, categoryId) {
@@ -31062,14 +31157,15 @@ function CatalogView({ page, catalog, query, filter, start, ratings, favorites, 
   const prefix = page === "Movies" ? "movie" : page === "AgentsAI" ? "agent" : "mod";
   const items = catalog.items.filter((i) => {
     const id = i.categoryId.toLowerCase();
-    const belongs = page === "Category" ? i.categoryId === filter : prefix === "agent" ? id.startsWith("agent") : catalogKind(catalog, i.categoryId) === (prefix === "movie" ? "movies" : "mods");
+    const belongs = page === "Category" ? i.categoryId === filter : prefix === "agent" ? id.startsWith("agent") : i.categoryId === (prefix === "movie" ? "movies" : "mods");
     const within = !filter || i.categoryId === filter;
     return belongs && within && `${i.name} ${i.description} ${i.tags.join(" ")}`.toLowerCase().includes(query.toLowerCase());
   });
   items.sort((a, b) => (ratings[`${b.categoryId}:${b.id}`]?.positive ?? 0) - (ratings[`${a.categoryId}:${a.id}`]?.positive ?? 0) || a.name.localeCompare(b.name));
   const Icon2 = page === "Movies" ? Clapperboard : page === "AgentsAI" ? Bot : PackageOpen;
   const isMovieItem = (item) => page === "Movies" || Boolean(item.media?.playbackUrl);
-  return items.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `catalog-grid ${page === "Movies" ? "movie-grid" : ""}`, children: items.map((i) => {
+  const movieLike = page === "Movies" || page === "Category" && items.length > 0 && items.every(isMovieItem);
+  return items.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `catalog-grid ${movieLike ? "movie-grid" : ""}`, children: items.map((i) => {
     const summary = ratings[`${i.categoryId}:${i.id}`] ?? { positive: 0, negative: 0, myReaction: null };
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: `item-card ${isMovieItem(i) ? "movie-card" : ""}`, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogItemCover, { item: i, icon: isMovieItem(i) ? Clapperboard : Icon2, isMovie: isMovieItem(i) }),
@@ -31089,21 +31185,15 @@ function CatalogView({ page, catalog, query, filter, start, ratings, favorites, 
             /* @__PURE__ */ jsxRuntimeExports.jsx(ThumbsDown, { size: 12 }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: summary.negative })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `catalog-reaction-btn ${favorites.some((f) => f.item_type === i.categoryId && f.item_id === i.id) ? "reaction-selected" : ""}`, title: "Favorito", onClick: () => onToggleFavorite(i), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 12 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Favorito" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "feedback-comments-button", onClick: () => onFeedback(i), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(MessageCircle, { size: 12 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Comentários" })
-          ] })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `catalog-reaction-btn ${favorites.some((f) => f.item_type === i.categoryId && f.item_id === i.id) ? "reaction-selected" : ""}`, title: "Favorito", "aria-label": "Favorito", onClick: () => onToggleFavorite(i), children: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 12 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "feedback-comments-button", title: "Comentários", "aria-label": "Comentários", onClick: () => onFeedback(i), children: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageCircle, { size: 12 }) })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button item-action-button", disabled: isMovieItem(i) ? !i.media?.playbackUrl && !i.media?.storagePath : !i.sources.length, onClick: () => start(i), children: isMovieItem(i) ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 14, fill: "currentColor" }),
           " Ver agora"
-        ] }) : i.sources[0]?.type === "external" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowDownToLine, { size: 14 }),
-          " Abrir Google Drive"
+        ] }) : shouldOpenCatalogSource(i.sources[0]) ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ExternalLink, { size: 14 }),
+          " Abrir link"
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowDownToLine, { size: 14 }),
           " ",
@@ -31113,8 +31203,8 @@ function CatalogView({ page, catalog, query, filter, start, ratings, favorites, 
     ] }, i.id);
   }) }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "empty-state", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "empty-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 25 }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: query ? "Nenhum resultado." : page === "Movies" ? "Ainda não há filmes." : "Catálogo vazio." }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Movies" ? "Os filmes publicados no painel do PXGG vão aparecer aqui para reprodução dentro da app." : "Adiciona mods no painel ModHub para os sincronizar aqui." })
+    /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: query ? "Nenhum resultado." : page === "Movies" ? "Ainda não ha filmes." : "Catalogo vazio." }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Movies" ? "Os filmes publicados no painel do PXGG vao aparecer aqui para reprodução dentro da app." : "Adiciona mods no painel ModHub para os sincronizar aqui." })
   ] });
 }
 function MoviePlayer({ item, url, fullscreen, onClose, onTitle }) {
@@ -31123,7 +31213,7 @@ function MoviePlayer({ item, url, fullscreen, onClose, onTitle }) {
   const webview = reactExports.useRef(null);
   reactExports.useEffect(() => {
     const guest = webview.current;
-    if (!guest?.executeJavaScript) return;
+    if (!guest || !guest.executeJavaScript) return;
     let revision = 0;
     let closed = false;
     let timer;
@@ -31194,7 +31284,7 @@ function MoviePlayer({ item, url, fullscreen, onClose, onTitle }) {
     if (!guest) return;
     const failed = (event) => {
       const detail = event;
-      if (detail.isMainFrame) setError(detail.errorDescription || "O endereço recusou a ligação incorporada.");
+      if (detail.isMainFrame) setError(detail.errorDescription || "O endereço recusou a ligacao incorporada.");
     };
     const ready = () => setError("");
     guest.addEventListener("did-fail-load", failed);
@@ -31222,12 +31312,12 @@ function MoviePlayer({ item, url, fullscreen, onClose, onTitle }) {
               type: "button",
               className: "movie-fullscreen-floating-exit",
               onClick: exitFullscreen,
-              title: "Sair do ecrã inteiro (Esc)",
-              "aria-label": "Sair do ecrã inteiro",
+              title: "Sair do ecra inteiro (Esc)",
+              "aria-label": "Sair do ecra inteiro",
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(Minimize2, { size: 15 }),
                 " ",
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Sair do ecrã inteiro" })
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Sair do ecra inteiro" })
               ]
             }
           ),
@@ -31241,7 +31331,7 @@ function MoviePlayer({ item, url, fullscreen, onClose, onTitle }) {
                 /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: item.name }),
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { children: [
                   [...item.tags, item.media?.durationMinutes ? `${item.media.durationMinutes} min` : void 0].filter(Boolean).join(" · "),
-                  " · O link abre dentro desta janela."
+                  " · O link abre dentro destà janela."
                 ] })
               ] }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "movie-player-toolbar", children: [
@@ -31256,7 +31346,7 @@ function MoviePlayer({ item, url, fullscreen, onClose, onTitle }) {
               error && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "movie-webview-error", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Este endereço não abriu dentro do leitor." }),
                 /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: error }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Alguns sites bloqueiam janelas incorporadas ou exigem uma sessão. Também é possível tentar outra fonte do filme." })
+                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Alguns sites bloqueiam janelas incorporadas ou exigem uma sessão. Tambem e possivel tentar outra fonte do filme." })
               ] }),
               typeof navigator !== "undefined" && navigator.userAgent.includes("Electron") ? /* @__PURE__ */ jsxRuntimeExports.jsx(
                 "webview",
@@ -31314,7 +31404,7 @@ function CatalogFeedbackDialog({ item, session, account, summary, onClose, onCom
     try {
       setComments(await getCatalogComments(session, item.categoryId, item.id));
     } catch (e) {
-      setError(`Os comentários ainda não estão ligados na base de dados: ${String(e)}`);
+      setError("Não foi possível carregar os comentários: " + String(e));
     } finally {
       setLoading(false);
     }
@@ -31345,61 +31435,60 @@ function CatalogFeedbackDialog({ item, session, account, summary, onClose, onCom
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(MessageCircle, { size: 13 }),
-          " AVALIAÇÕES E COMENTÁRIOS"
+          " AVALIACOES E COMENTARIOS"
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: item.name }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Partilha a tua experiência com a comunidade." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Deixa a tua opiniao e comenta com a comunidade." })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", onClick: onClose, "aria-label": "Fechar", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", type: "button", onClick: onClose, "aria-label": "Fechar", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 16 }) })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feedback-vote-row", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "A tua avaliação" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: summary.myReaction === 1 ? "reaction-selected" : "", onClick: () => onRate(1), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(ThumbsUp, { size: 15 }),
-        " Gostei ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: summary.positive })
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feedback-summary", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `item-reaction-btn ${summary.myReaction === 1 ? "active" : ""}`, type: "button", onClick: () => onRate(1), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ThumbsUp, { size: 16 }),
+        " ",
+        summary.positive
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: summary.myReaction === -1 ? "reaction-selected" : "", onClick: () => onRate(-1), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(ThumbsDown, { size: 15 }),
-        " Não gostei ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: summary.negative })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `item-reaction-btn ${summary.myReaction === -1 ? "active" : ""}`, type: "button", onClick: () => onRate(-1), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ThumbsDown, { size: 16 }),
+        " ",
+        summary.negative
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Mais avaliações positivas colocam o item no topo da categoria." })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "feedback-count", children: [
+        comments.length,
+        " comentário(s)"
+      ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feedback-comments-heading", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Comentários e feedback" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: comments.length })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-comments-list", children: loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-empty", children: "A carregar comentários…" }) : comments.length ? comments.map((comment) => /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "feedback-comment", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-avatar", children: comment.author_avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: comment.author_avatar_url, alt: "" }) : (comment.author_display_name || "U").slice(0, 1).toUpperCase() }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feedback-comment-meta", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: comment.auth_user_id === session.user.id ? account.display_name || account.username : comment.author_display_name || "Utilizador" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("time", { children: new Date(comment.created_at).toLocaleString("pt-PT") })
-        ] }),
+    error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "auth-alert", role: "alert", children: error }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-comments", children: loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-empty", children: "A carregar comentários..." }) : comments.length ? comments.map((comment) => /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "feedback-comment", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-comment-avatar", children: comment.author_avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: comment.author_avatar_url, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (comment.author_display_name || "U").slice(0, 1).toUpperCase() }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feedback-comment-copy", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: comment.author_display_name || "Membro" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: new Date(comment.created_at).toLocaleString("pt-PT") }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: comment.body })
       ] })
-    ] }, comment.id)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-empty", children: "Ainda não há comentários. Sê o primeiro a deixar feedback." }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "feedback-comment-form", onSubmit: (e) => void submit(e), children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { value: body, onChange: (e) => setBody(e.target.value), maxLength: 2e3, minLength: 2, placeholder: "Escreve um comentário ou feedback útil…", required: true }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
-          body.length,
-          "/2000"
+    ] }, comment.id)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-empty", children: "Ainda não há comentários. Se o primeiro a comentar." }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "feedback-form", onSubmit: (e) => void submit(e), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "auth-field", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "O teu comentário" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { value: body, onChange: (e) => setBody(e.target.value), placeholder: "Escreve aqui...", rows: 3, maxLength: 500 })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feedback-form-actions", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "feedback-user", children: [
+          "A comentar como ",
+          account.display_name || account.username
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button", disabled: busy || body.trim().length < 2, children: busy ? "A publicar…" : "Publicar comentário" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button", type: "submit", disabled: busy || body.trim().length < 2, children: busy ? "A enviar..." : "Enviar comentário" })
       ] })
-    ] }),
-    error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feedback-error", role: "alert", children: error })
+    ] })
   ] }) }), document.body);
 }
 const BADGE_CATALOG = [
   { id: "games", label: "GAMES", hint: "Criou conta no PXGG Hub", icon: Gamepad2, tone: "violet" },
-  { id: "cinefilo", label: "Cinéfilo", hint: "Assistiu a um filme", icon: Clapperboard, tone: "rose" },
+  { id: "cinefilo", label: "Cinefilo", hint: "Assistiu a um filme", icon: Clapperboard, tone: "rose" },
   { id: "agent", label: "PXGG Agent", hint: "Descarregou o PXGG Agent", icon: Bot, tone: "violet" },
   { id: "colecionador", label: "Colecionador", hint: "Favoritos e avaliações", icon: Boxes, tone: "amber" },
-  { id: "veterano", label: "Veterano", hint: "Membro há mais de 1 ano", icon: Sparkles, tone: "slate" },
-  { id: "pro", label: "PRO", hint: "Personalização de perfil", icon: Crown, tone: "amber" }
+  { id: "veterano", label: "Veterano", hint: "Membro ha mais de 1 ano", icon: Sparkles, tone: "slate" },
+  { id: "pro", label: "PRO", hint: "Personalizacao de perfil", icon: Crown, tone: "amber" }
 ];
 const BADGE_BY_ID = new Map(BADGE_CATALOG.map((badge) => [badge.id, badge]));
 function cargoLabel(role, cargo) {
@@ -31429,8 +31518,8 @@ function ProfileBadges({ accountId, role, cargo, isPro, badges, compact = false,
   if (accountId === 1) automatic.push({ id: "fundador", label: "Fundador", hint: "Criou o PXGG Hub", icon: Crown, tone: "amber" });
   if (role === "admin" && accountId !== 1) automatic.push({ id: "admin", label: "Admin", hint: "Administra a comunidade", icon: ShieldCheck, tone: "rose" });
   if (cargo === "tester") automatic.push({ id: "ajudante", label: "Ajudante", hint: "Tester do app", icon: Users, tone: "emerald" });
-  if (cargo === "modder") automatic.push({ id: "modder", label: "Modder", hint: "Braço direito do dono", icon: Wrench, tone: "emerald" });
-  if (isPro) automatic.push({ id: "pro", label: "PRO", hint: "Personalização de perfil", icon: Crown, tone: "amber" });
+  if (cargo === "modder") automatic.push({ id: "modder", label: "Modder", hint: "Braco direito do dono", icon: Wrench, tone: "emerald" });
+  if (isPro) automatic.push({ id: "pro", label: "PRO", hint: "Personalizacao de perfil", icon: Crown, tone: "amber" });
   const all = [...automatic, ...chosen];
   if (!all.length) return null;
   if (compact) return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pxgg-badge-row compact", children: all.slice(0, 4).map((badge) => /* @__PURE__ */ jsxRuntimeExports.jsx(BadgeChip, { badge, size: 12, label: badge.id === "colecionador" && collectorTier2 ? `Colecionador · ${collectorTier2}` : void 0 }, badge.id)) });
@@ -31520,7 +31609,7 @@ function CommunityView({ session, account, query, onNotice, onPendingChange, onF
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "community-add-button", type: "button", disabled: busy, onClick: () => void run(profile.auth_user_id, async () => {
       const result = await addFriend(session, profile.auth_user_id);
-      onNotice(result === "friend" ? "Agora são amigos." : "Pedido de amizade enviado.");
+      onNotice(result === "friend" ? "Agora sao amigos." : "Pedido de amizade enviado.");
       await load();
     }), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(UserPlus, { size: 13 }),
@@ -31560,7 +31649,7 @@ function CommunityView({ session, account, query, onNotice, onPendingChange, onF
       /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "A comunidade ainda não está ligada ao site." }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: error })
     ] }),
-    loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-empty", children: "A carregar membros da comunidade…" }) : tab === "requests" ? visibleRequests.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-request-list", children: visibleRequests.map((request) => /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "community-request", children: [
+    loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-empty", children: "A carregar membros da comunidade..." }) : tab === "requests" ? visibleRequests.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-requests-list", children: visibleRequests.map((request) => /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "community-request", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "community-avatar", children: request.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: request.avatar_url, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (request.display_name || request.username).slice(0, 1).toUpperCase() }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "community-request-copy", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: request.display_name || request.username }),
@@ -31616,7 +31705,7 @@ function CommunityView({ session, account, query, onNotice, onPendingChange, onF
     /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "community-footnote", children: [
       "Só aparecem contas registadas no PXGG Hub. A tua conta (",
       account.display_name || account.username,
-      ") não aparece nesta lista."
+      ") não aparece nestá lista."
     ] }),
     openProfile && /* @__PURE__ */ jsxRuntimeExports.jsx(PublicProfileDialog, { session, profile: profiles.find((person) => person.auth_user_id === openProfile.auth_user_id) ?? openProfile, onClose: () => setOpenProfile(null), actions: profileActions(profiles.find((person) => person.auth_user_id === openProfile.auth_user_id) ?? openProfile) })
   ] });
@@ -31646,7 +31735,7 @@ function PublicProfileDialog({ session, profile, onClose, actions }) {
   }, [onClose]);
   const display = profile.display_name || profile.username;
   const since = new Date(profile.created_at).toLocaleDateString("pt-PT", { day: "2-digit", month: "long", year: "numeric" });
-  const friendship = profile.friendship_status === "friend" ? "Amigos" : profile.friendship_status === "pending_incoming" ? "Pedido recebido" : profile.friendship_status === "pending_outgoing" ? "Pedido enviado" : "Sem ligação";
+  const friendship = profile.friendship_status === "friend" ? "Amigos" : profile.friendship_status === "pending_incoming" ? "Pedido recebido" : profile.friendship_status === "pending_outgoing" ? "Pedido enviado" : "Sem ligacao";
   return reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "public-profile-backdrop", role: "dialog", "aria-modal": "true", "aria-label": `Perfil de ${display}`, onMouseDown: (e) => {
     if (e.target === e.currentTarget) onClose();
   }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: `public-profile-dialog role-${profile.role}`, style: {
@@ -31663,7 +31752,7 @@ function PublicProfileDialog({ session, profile, onClose, actions }) {
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "public-profile-close", type: "button", onClick: onClose, "aria-label": "Fechar perfil", children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 18 }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "public-profile-tag", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(UserRound, { size: 12 }),
-        " PERFIL PÚBLICO"
+        " PERFIL PUBLICO"
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "public-profile-identity", children: [
@@ -31695,7 +31784,7 @@ function PublicProfileDialog({ session, profile, onClose, actions }) {
           /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: profile.account_id })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Função" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Funcao" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: cargoLabel(profile.role, profile.cargo) })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
@@ -31807,7 +31896,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
     };
     image.onerror = () => {
       URL.revokeObjectURL(source);
-      setError("Não foi possível abrir esta imagem. Tenta outro ficheiro.");
+      setError("Não foi possível abrir està imagem. Tenta outro ficheiro.");
     };
     image.src = source;
   }
@@ -31841,7 +31930,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
   async function submit(e) {
     e.preventDefault();
     if (name.trim().length < 2) {
-      setError("O nome de exibição precisa de ter pelo menos 2 caracteres.");
+      setError("O nome de exibicao precisa de ter pelo menos 2 caracteres.");
       return;
     }
     setBusy(true);
@@ -31885,7 +31974,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
                 e.currentTarget.value = "";
               } })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: "profile-dialog-card-name-input", value: name, onChange: (e) => setName(e.target.value), minLength: 2, maxLength: 40, required: true, placeholder: "Nome de exibição", style: { ...fontStyle, color: accent } }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: "profile-dialog-card-name-input", value: name, onChange: (e) => setName(e.target.value), minLength: 2, maxLength: 40, required: true, placeholder: "Nome de exibicao", style: { ...fontStyle, color: accent } }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "profile-dialog-card-handle", children: [
               "@",
               account.username
@@ -31895,7 +31984,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
         /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "profile-dialog-form", onSubmit: (e) => void submit(e), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "profile-field", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "SOBRE MIM" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { value: about, onChange: (e) => setAbout(e.target.value), maxLength: 190, placeholder: "Conta um pouco sobre ti…" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { value: about, onChange: (e) => setAbout(e.target.value), maxLength: 190, placeholder: "Conta um pouco sobre ti..." })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-badge-picker-head", children: [
@@ -31904,11 +31993,11 @@ function ProfileDialog({ session, account, onClose, onSave }) {
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(ProfileBadges, { accountId: account.account_id, role: account.role, cargo: account.cargo, isPro: account.is_pro, badges: account.badges, collectorTier: tier })
           ] }),
-          !isPro && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-pro-locked", children: "O PRO desbloqueia banner, cor de fundo e estilo de letra." }),
+          !isPro && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-pro-locked", children: "O PRO desbloqueia banner, cor de fundo e està de letra." }),
           error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "profile-dialog-error", role: "alert", children: error }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "profile-dialog-footer", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", disabled: busy, onClick: onClose, children: "Cancelar" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-save-button", type: "submit", disabled: busy, children: busy ? "A guardar…" : "Guardar alterações" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-save-button", type: "submit", disabled: busy, children: busy ? "A guardar..." : "Guardar alterações" })
           ] })
         ] })
       ] }) }),
@@ -31943,7 +32032,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
               img.onload = () => {
                 if (img.naturalWidth < 540 || img.naturalHeight < 180) {
                   URL.revokeObjectURL(src);
-                  setError("A imagem tem de ter pelo menos 540×180.");
+                  setError("A imagem tem de ter pelo menos 540Ã—180.");
                   e.target.value = "";
                   return;
                 }
@@ -31959,7 +32048,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
             }, disabled: busy }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-banner-actions", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "secondary-button", onClick: () => setBanner(""), disabled: busy || !banner, children: "Remover banner" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "GIF/PNG/JPG até 10 MB. Proporção 3:1." })
+              /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "GIF/PNG/JPG até 10 MB. Proporcao 3:1." })
             ] })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-pro-block", children: [
@@ -32001,7 +32090,7 @@ function ProfileDialog({ session, account, onClose, onSave }) {
             const fake = { preventDefault() {
             } };
             void submit(fake);
-          }, children: busy ? "A guardar…" : "Guardar PRO" })
+          }, children: busy ? "A guardar..." : "Guardar PRO" })
         ] })
       ] })
     ] }),
@@ -32096,9 +32185,9 @@ function AvatarCropDialog({ source, busy, onCancel, onConfirm }) {
           " IMAGEM DO PERFIL"
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Ajustar imagem" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Arrasta a imagem para escolher a área que aparece no avatar." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Arrasta a imagem para escolher a area que aparece no avatar." })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", type: "button", disabled: busy, onClick: onCancel, "aria-label": "Fechar", children: "×" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "icon-button", type: "button", disabled: busy, onClick: onCancel, "aria-label": "Fechar", children: "Ã—" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "avatar-crop-workspace", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "avatar-crop-viewport", onPointerDown: (e) => {
@@ -32119,12 +32208,12 @@ function AvatarCropDialog({ source, busy, onCancel, onConfirm }) {
       /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "range", min: "1", max: "3", step: "0.01", value: zoom, onChange: (e) => changeZoom(Number(e.target.value)) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
         zoom.toFixed(1),
-        "×"
+        "Ã—"
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", disabled: busy, onClick: onCancel, children: "Cancelar" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button", type: "button", disabled: busy || !natural.width, onClick: () => void confirm(), children: busy ? "A guardar…" : "Usar esta imagem" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button", type: "button", disabled: busy || !natural.width, onClick: () => void confirm(), children: busy ? "A guardar..." : "Usar está imagem" })
     ] })
   ] }) }), document.body);
 }
@@ -32214,7 +32303,7 @@ function BannerCropDialog({ source, busy, onCancel, onConfirm }) {
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", disabled: busy, onClick: onCancel, children: "Cancelar" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-save-button", type: "button", disabled: busy, onClick: () => void confirm().catch((e) => console.error(e)), children: busy ? "A guardar…" : "Usar banner" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "profile-save-button", type: "button", disabled: busy, onClick: () => void confirm().catch((e) => console.error(e)), children: busy ? "A guardar..." : "Usar banner" })
     ] })
   ] }) }), document.body);
 }
@@ -32227,7 +32316,7 @@ function PXGGAgentView({
     if (downloadingFile) return;
     setDownloadingFile(filename);
     try {
-      onNotice(`A descarregar ${filename}…`);
+      onNotice(`A descarregar ${filename}...`);
       const result = await window.pxgg.downloadAgentFile(filename);
       onNotice(`${filename} descarregado para: ${result.destPath}`);
       onAward?.("agent");
@@ -32266,13 +32355,13 @@ function PXGGAgentView({
               "PXGG ",
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Agent" })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "agent-hero-tagline", children: "O Teu Agente de Código Autónomo no Desktop" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "agent-hero-tagline", children: "O Teu Agente de Codigo Autonomo no Desktop" })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "agent-hero-desc", children: [
-          "Construído sobre o motor robusto do ",
+          "Construido sobre o motor robusto do ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "OpenCode v4.3" }),
-          " com interface própria e moderna em React. Lê, edita e gera ficheiros no teu projeto, executa comandos no terminal nativo, reflete passo a passo com raciocínio profundo e conecta-se aos melhores modelos gratuitos e avançados do ecossistema de IA."
+          " com interface própria e moderna em React. Le, edita e gera ficheiros no teu projeto, executa comandos no terminal nativo, reflete passó a passó com raciocínio profundo e conecta-se aos melhores modelos gratuitos e avancados do ecossistema de IA."
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-specs-matrix", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-spec-chip", children: [
@@ -32284,7 +32373,7 @@ function PXGGAgentView({
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "spec-val", children: "OpenCode, Claude, GPT, BeaverAI" })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-spec-chip", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "spec-label", children: "Raciocínio" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "spec-label", children: "Raciocinio" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "spec-val", children: "Low / High / Max Variants" })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-spec-chip", children: [
@@ -32300,8 +32389,8 @@ function PXGGAgentView({
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "agent-downloads-section", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "settings-section-heading", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Centro de Download & Execução" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Escolhe a versão ideal para o teu computador e descarrega o executável diretamente para as tuas transferências." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Centro de Download & Execucao" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Escolhe a vers.o ideal para o teu computador e descarrega o executável diretamente para as tuas transferências." })
       ] }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-download-grid", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "agent-download-card is-recommended", children: [
@@ -32335,13 +32424,13 @@ function PXGGAgentView({
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
-              " Melhor escolha para utilização diária no teu PC"
+              " Melhor escolha para utilizacao diaria no teu PC"
             ] })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "download-card-footer", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button agent-launch-btn setup-launch-btn agent-download-file-btn", disabled: downloadingFile !== null, title: "Descarrega o instalador para a pasta de transferências ou para a pasta definida nas definições", onClick: () => void handleDownloadAgentFile("PXGG-Agent-Setup.exe"), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 16 }),
             " ",
-            downloadingFile === "PXGG-Agent-Setup.exe" ? "A descarregar…" : "Descarregar"
+            downloadingFile === "PXGG-Agent-Setup.exe" ? "A descarregar..." : "Descarregar"
           ] }) })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "agent-download-card is-portable", children: [
@@ -32367,7 +32456,7 @@ function PXGGAgentView({
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
-              " Zero dependências externas no sistema operativo"
+              " Zero dependencias externas no sistema operativo"
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
@@ -32375,13 +32464,13 @@ function PXGGAgentView({
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14, className: "feature-check" }),
-              " Todo o ambiente OpenCode embutido no binário"
+              " Todo o ambiente OpenCode embutido no binario"
             ] })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "download-card-footer", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "primary-button agent-launch-btn portable-launch-btn agent-download-file-btn", disabled: downloadingFile !== null, title: "Descarrega o executável portátil para a pasta de transferências ou para a pasta definida nas definições", onClick: () => void handleDownloadAgentFile("PXGG-Agent-Portable.exe"), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 16 }),
             " ",
-            downloadingFile === "PXGG-Agent-Portable.exe" ? "A descarregar…" : "Descarregar"
+            downloadingFile === "PXGG-Agent-Portable.exe" ? "A descarregar..." : "Descarregar"
           ] }) })
         ] })
       ] })
@@ -32398,8 +32487,8 @@ function PXGGAgentView({
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-features-grid", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CodeXml, { size: 22 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Agente de Código Autónomo" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Lê a estrutura do teu projeto, cria ficheiros, reescreve funções e aplica patches com precisão no diretório escolhido." })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Agente de Codigo Autonomo" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Le a estrutura do teu projeto, cria ficheiros, reescreve funções e aplica patches com precisão no diretório escolhido." })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zap, { size: 22 }) }),
@@ -32408,8 +32497,8 @@ function PXGGAgentView({
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 22 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Variantes de Raciocínio (Low / High / Max)" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Ajusta a intensidade da reflexão do modelo de acordo com a dificuldade da tarefa ou refatoração que estás a executar." })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Variantes de Raciocinio (Low / High / Max)" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Ajusta a intensidade da reflexao do modelo de acordo com a dificuldade da tarefa ou refatoracao que est.s a executar." })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Terminal, { size: 22 }) }),
@@ -32419,7 +32508,7 @@ function PXGGAgentView({
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Workflow, { size: 22 }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Sessões Isoladas por Projeto" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Cada pasta de projeto mantém o seu histórico de chat, contexto e estado isolados, permitindo trocar de trabalho sem perdas." })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Cada pasta de projeto mantem o seu hist.rico de chat, contexto e està isolados, permitindo trocar de trabalho sem perdas." })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "agent-feature-card", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feature-icon-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Cpu, { size: 22 }) }),
@@ -32434,7 +32523,7 @@ function PXGGAgentView({
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
           " INÍCIO RÁPIDO"
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Como Começar em 3 Passos" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Como Comecar em 3 Passos" })
       ] }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quickstart-steps-row", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quickstart-step-card", children: [
@@ -32451,7 +32540,7 @@ function PXGGAgentView({
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quickstart-step-card", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "step-number", children: "02" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: "Escolhe a Pasta do Projeto" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "No ecrã inicial do PXGG Agent, escolhe a pasta onde tens os teus ficheiros de código (React, Node, Python, C#, etc.)." })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "No ecra inicial do PXGG Agent, escolhe a pasta onde tens os teus ficheiros de código (React, Node, Python, C#, etc.)." })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "quickstart-step-card", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "step-number", children: "03" }),
@@ -32550,7 +32639,7 @@ function ThemeBrowser({ prefs, setPrefs, appearance, onToggleAppearance }) {
     info && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "settings-feedback", role: "status", children: info })
   ] });
 }
-function getCatalogCategoryLabel(catalog, categoryId) {
+function getCategoryLabel(catalog, categoryId) {
   const key = (categoryId || "").toLowerCase();
   const known = { mods: "Mods", movies: "Filmes", agents: "Agents AI", "agents-ai": "Agents AI" }[key];
   return known ?? catalog.categories.find((c) => c.id.toLowerCase() === key)?.name ?? "Biblioteca";
@@ -32574,7 +32663,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.26-mobile",
+    getAppVersion: async () => "0.2.24-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },
