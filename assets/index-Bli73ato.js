@@ -28126,18 +28126,6 @@ async function removeFavorite(session, itemType, itemId) {
   });
   await readResponse(response);
 }
-async function adminSetMember(session, accountId, patch) {
-  await rpc("pxgg_admin_set_member", {
-    p_account_id: accountId,
-    p_cargo: patch.cargo ?? null,
-    p_is_pro: patch.isPro ?? null,
-    p_badges: patch.badges ?? null,
-    p_profile_banner: patch.profileBanner ?? null,
-    p_profile_accent: patch.profileAccent ?? null,
-    p_profile_bg: patch.profileBg ?? null,
-    p_profile_font: patch.profileFont ?? null
-  }, session);
-}
 async function getMemberStats(session, accountId) {
   const rows = await rpc("pxgg_member_stats", { p_account_id: accountId }, session);
   const row = rows?.[0];
@@ -28255,6 +28243,20 @@ async function getModRows(session) {
   }
   throw lastError;
 }
+async function listHubCategories(session) {
+  try {
+    return await rest("hub_categories", "select=*&order=sort_order.asc,created_at.asc", session.access_token);
+  } catch (error) {
+    const message = String(error).toLowerCase();
+    if (message.includes("hub_categories") && (message.includes("does not exist") || message.includes("schema cache") || message.includes("pgrst205") || message.includes("404"))) {
+      return [
+        { id: "mods", slug: "mods", name: "Mods", icon: "puzzle", kind: "mods", sort_order: 10, created_at: "" },
+        { id: "movies", slug: "movies", name: "Filmes", icon: "clapperboard", kind: "movies", sort_order: 20, created_at: "" }
+      ];
+    }
+    throw error;
+  }
+}
 async function getCatalog(session) {
   const [mods, links, movies] = await Promise.all([
     getModRows(session),
@@ -28302,8 +28304,21 @@ async function getCatalog(session) {
     media: { playbackUrl: movie.video_url || void 0, storagePath: movie.storage_path || void 0, durationMinutes: movie.duration_minutes ?? void 0 }
   }));
   const timestamps = [...mods, ...links, ...movies].map((row) => row.created_at).filter(Boolean).sort();
-  return { schemaVersion: 1, updatedAt: timestamps.at(-1) ?? (/* @__PURE__ */ new Date()).toISOString(), categories: [{ id: "mods", name: "Mods", icon: "puzzle", order: 1 }, { id: "movies", name: "Filmes", icon: "clapperboard", order: 2 }], items: [...modItems, ...movieItems] };
+  const hubCategories = await listHubCategories(session);
+  const categories = hubCategories.map((category) => ({
+    id: category.slug || category.id,
+    name: category.name,
+    icon: category.icon || (category.kind === "movies" ? "clapperboard" : "puzzle"),
+    order: category.sort_order ?? 100
+  }));
+  return { schemaVersion: 1, updatedAt: timestamps.at(-1) ?? (/* @__PURE__ */ new Date()).toISOString(), categories, items: [...modItems, ...movieItems] };
 }
+/**
+ * @license lucide-react v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
 /**
  * @license lucide-react v0.468.0 - ISC
  *
@@ -28491,15 +28506,6 @@ const Boxes = createLucideIcon("Boxes", [
  * See the LICENSE file in the root directory of this source tree.
  */
 const Check = createLucideIcon("Check", [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]]);
-/**
- * @license lucide-react v0.468.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const ChevronRight = createLucideIcon("ChevronRight", [
-  ["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]
-]);
 /**
  * @license lucide-react v0.468.0 - ISC
  *
@@ -30220,14 +30226,6 @@ function App() {
   };
   const navigate = (next) => {
     setMobileMenuOpen(false);
-    if (next === "Admin") {
-      if (account?.role !== "admin") {
-        setNotice("A área de administração está reservada ao administrador.");
-        return;
-      }
-      setPage(next);
-      return;
-    }
     setPage(next);
   };
   const startCatalogItem = async (item) => {
@@ -30366,14 +30364,6 @@ function App() {
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: `quick-orb ${page === "Themes" ? "active" : ""}`, onClick: () => navigate("Themes"), title: "Temas", "aria-label": "Temas", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "🎨" }) })
       ] }),
-      account.role === "admin" && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "admin-card", onClick: () => navigate("Admin"), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 17 }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "admin-copy", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Área de Admin" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Acesso restrito" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(LockKeyhole, { size: 14, className: "admin-lock" })
-      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "profile-row", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "profile-user-button", onClick: () => setProfileOpen(true), "aria-label": "Editar perfil", title: "Editar perfil", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "avatar sidebar-avatar", style: { overflow: "hidden", width: 36, height: 36, minWidth: 36, minHeight: 36, borderRadius: "50%" }, children: account.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: account.avatar_url, alt: "", className: "avatar-img", style: { width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%", display: "block" } }) : (account.display_name || account.username).slice(0, 1).toUpperCase() }),
@@ -30401,7 +30391,7 @@ function App() {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "breadcrumb", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PXGG Hub" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "slash", children: "/" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Themes" ? "Temas" : page === "Downloads" ? "Transferências" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "AgentsAI" ? "PXGG Agent" : page })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Themes" ? "Temas" : page === "Downloads" ? "Transferências" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "AgentsAI" ? "PXGG Agent" : "Início" })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "top-actions", children: [
@@ -30451,7 +30441,18 @@ function App() {
         page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPanel, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(SettingsPanel, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
-        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AdminPortal, { session, account, isAdmin: account.account_id === 1 && account.role === "admin", onMessage: setNotice }),
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(
+          HomeDashboard,
+          {
+            catalog: visibleCatalog,
+            downloads,
+            account,
+            appVersion,
+            canUseAgent,
+            onNavigate: setPage,
+            onPlayMovie: playMovie
+          }
+        ),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "page-footer", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
             "PXGG STUDIOS ",
@@ -30978,259 +30979,6 @@ function DeviceManagement({ trusted, onRefresh, onRevoke }) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", disabled: busy, onClick: () => void run(() => onRevoke(device.device_id)), children: "Revogar" })
       ] }, device.device_id)),
       error && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "login-error device-management-error", children: error })
-    ] })
-  ] });
-}
-function AdminMembers({ session, account, onMessage }) {
-  const [profiles, setProfiles] = reactExports.useState([]);
-  const [loading, setLoading] = reactExports.useState(true);
-  const [busyId, setBusyId] = reactExports.useState(null);
-  const [filter, setFilter] = reactExports.useState("");
-  const load = reactExports.useCallback(async () => {
-    setLoading(true);
-    try {
-      setProfiles(await listCommunityProfiles(session));
-    } catch (e) {
-      onMessage(`Não foi possível carregar membros: ${String(e)}`);
-    } finally {
-      setLoading(false);
-    }
-  }, [session, onMessage]);
-  reactExports.useEffect(() => {
-    void load();
-  }, [load]);
-  const apply = async (id, patch) => {
-    setBusyId(id);
-    try {
-      await adminSetMember(session, id, patch);
-      await load();
-    } catch (e) {
-      onMessage(`Falha ao atualizar membro: ${String(e)}`);
-    } finally {
-      setBusyId(null);
-    }
-  };
-  const visible = profiles.filter((p) => p.account_id !== account.account_id).filter((p) => (p.display_name || p.username).toLowerCase().includes(filter.toLowerCase()));
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "admin-members", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-reference-head", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
-        " GESTÃO DE MEMBROS"
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Cargos e PRO" })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-members-toolbar", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { className: "admin-members-search", placeholder: "Procurar membro…", value: filter, onChange: (e) => setFilter(e.target.value) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "secondary-button", type: "button", onClick: () => void load(), disabled: loading, children: loading ? "A carregar…" : "Atualizar" })
-    ] }),
-    loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "admin-members-empty", children: "A carregar membros…" }) : visible.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "admin-members-empty", children: "Sem membros para mostrar." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-members-list", children: visible.map((person) => {
-      const busy = busyId === person.account_id;
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "admin-member-row", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-member-id", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-member-avatar", children: person.avatar_url ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: person.avatar_url, alt: "" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(UserRound, { size: 16 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: person.display_name || person.username }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-              "@",
-              person.username,
-              " · ID ",
-              person.account_id
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-member-current", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `admin-member-cargo cargo-${person.cargo ?? "member"}`, children: cargoLabel(person.role, person.cargo) }),
-          person.is_pro && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-member-pro", children: "PRO" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-member-actions", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-member-cargos", children: [["member", "Membro"], ["modder", "Modder"], ["tester", "Ajudante"]].map(
-            ([value, label]) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", disabled: busy, className: (person.cargo ?? "member") === value ? "active" : "", onClick: () => void apply(person.account_id, { cargo: value }), children: label }, value)
-          ) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", disabled: busy, className: `admin-member-probtn${person.is_pro ? " on" : ""}`, onClick: () => void apply(person.account_id, { isPro: !person.is_pro }), children: person.is_pro ? "Retirar PRO" : "Dar PRO" })
-        ] })
-      ] }, person.account_id);
-    }) })
-  ] });
-}
-function AdminPortal({ session, account, isAdmin, onMessage }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "admin-page", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "admin-console-hero", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-console-mesh", "aria-hidden": "true" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-console-head", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-console-id", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-console-mark", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 19 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-console-kicker", children: "PXGG HUB · CONSOLA ADMINISTRATIVA" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { children: [
-              "Admin",
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "." })
-            ] })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-console-badges", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "admin-console-badge admin-console-badge--live", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "live-pulse-dot" }),
-            " ACESSO ATIVO"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-console-badge", children: "ID 1 · ROOT" })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "admin-console-lede", children: isAdmin ? "Central de gestão do catálogo PXGG. Mods, filmes e links passam por aqui antes de chegarem ao Hub." : "Área reservada à conta administradora da biblioteca PXGG." }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-console-seal", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Crown, { size: 30 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "ADMIN" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-console-edge", "aria-hidden": "true" })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-statusbar", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-status-dot admin-status-dot--ok" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Conta" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: isAdmin ? "Administrador" : "Visitante" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-status-dot admin-status-dot--ok" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Portal ModHub" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: isAdmin ? "Disponível" : "Bloqueado" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-status-dot admin-status-dot--ok" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Sincronização" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Automática" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-status-dot admin-status-dot--ok" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Âmbito" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Biblioteca PXGG" })
-      ] })
-    ] }),
-    isAdmin && /* @__PURE__ */ jsxRuntimeExports.jsx(AdminMembers, { session, account, onMessage }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-workspace", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "admin-primary", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-primary-top", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-primary-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShieldCheck, { size: 24 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-primary-label", children: "SEGURANÇA" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Administração local" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Toda a gestão (membros, cargos, PRO) acontece dentro do Hub. O acesso está restrito à conta raiz (ID 1) e validado no servidor — não existe atalho externo a burlar." }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-primary-meta", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(LockKeyhole, { size: 14 }),
-            " Conta raiz (ID 1)"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14 }),
-            " RPC validada no servidor"
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-primary-foot", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "admin-launch-note", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14 }),
-          " ",
-          isAdmin ? "Sessão administrativa ativa" : "Sem permissão para abrir"
-        ] }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "admin-primary-aura", "aria-hidden": "true" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "admin-flow", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-flow-head", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
-            " COMO FUNCIONA"
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Fluxo de publicação" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("ol", { className: "admin-flow-list", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-flow-step", children: "01" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Editar no ModHub" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Mods, filmes e links são atualizados no painel externo." })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 14 })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-flow-step", children: "02" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Sincronizar catálogo" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "O Hub recebe as alterações e reorganiza a biblioteca." })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 14 })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-flow-step", children: "03" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Ver no Hub" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Os novos conteúdos ficam visíveis para toda a crew." })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 14 })
-          ] })
-        ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-reference", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-reference-head", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
-          " COBERTURA DA CONSOLA"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "O que estás a gerir" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-reference-grid", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "admin-reference-card", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-reference-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 18 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Mods e conteúdo" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Personalizações publicadas no ModHub e sincronizadas com a app." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-reference-tag", children: "MODS" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "admin-reference-card", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-reference-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 18 }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Biblioteca de filmes" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Filmes publicados no painel e reproduzidos dentro do Hub." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-reference-tag", children: "FILMES" })
-        ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-guide", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-guide-head", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eyebrow", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
-          " GUIA RÁPIDO"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Primeiros passos" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "admin-guide-grid", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-guide-num", children: "1" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Abrir o painel" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: 'Clica em "Abrir painel ModHub" para abrir a gestão do catálogo.' })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-guide-num", children: "2" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Publicar alterações" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "Edita mods, filmes ou links no painel e guarda as alterações." })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "admin-guide-num", children: "3" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "Atualizar o Hub" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: "O conteúdo aparece na app depois da sincronização automática." })
-          ] })
-        ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "admin-footer", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Command, { size: 13 }),
-        " PXGG HUB · CONSOLA INTERNA"
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "ÁREA VISÍVEL APENAS PARA ADMINISTRADOR" })
     ] })
   ] });
 }
@@ -32763,7 +32511,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.20-mobile",
+    getAppVersion: async () => "0.2.22-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },
