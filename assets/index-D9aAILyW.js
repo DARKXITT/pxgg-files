@@ -28261,7 +28261,7 @@ async function getCatalog(session) {
   const [mods, links, movies] = await Promise.all([
     getModRows(session),
     rest("download_links", "select=id,mod_id,url,label,file_size,platform,created_at&order=created_at.asc", session.access_token),
-    rest("movies", "select=id,title,description,poster_url,video_url,storage_path,genre,duration_minutes,created_at&order=title.asc", session.access_token).catch((error) => {
+    rest("movies", "select=id,title,description,poster_url,video_url,storage_path,genre,duration_minutes,category_id,created_at&order=title.asc", session.access_token).catch((error) => {
       const message = String(error).toLowerCase();
       if (message.includes("movies") && (message.includes("does not exist") || message.includes("schema cache") || message.includes("pgrst205") || message.includes("404"))) return [];
       throw error;
@@ -28281,7 +28281,7 @@ async function getCatalog(session) {
     const image = (mod.cover_url || mod.image_url || "").trim() || void 0;
     return {
       id: mod.id,
-      categoryId: "mods",
+      categoryId: (mod.category ?? "").trim() || "mods",
       name: mod.name,
       description: mod.description ?? "",
       version: mod.version || "1.0",
@@ -28294,7 +28294,7 @@ async function getCatalog(session) {
   });
   const movieItems = movies.map((movie) => ({
     id: `movie-${movie.id}`,
-    categoryId: "movies",
+    categoryId: (movie.category_id ?? "").trim() || "movies",
     name: movie.title,
     description: movie.description ?? "",
     version: "",
@@ -28309,7 +28309,8 @@ async function getCatalog(session) {
     id: category.slug || category.id,
     name: category.name,
     icon: category.icon || (category.kind === "movies" ? "clapperboard" : "puzzle"),
-    order: category.sort_order ?? 100
+    order: category.sort_order ?? 100,
+    kind: category.kind ?? (category.slug === "movies" ? "movies" : "mods")
   }));
   return { schemaVersion: 1, updatedAt: timestamps.at(-1) ?? (/* @__PURE__ */ new Date()).toISOString(), categories, items: [...modItems, ...movieItems] };
 }
@@ -29531,8 +29532,14 @@ function OwnerCrownBadge({ label = "00" }) {
   );
 }
 function HomeDashboard({ catalog, downloads, account, appVersion, canUseAgent, onNavigate, onPlayMovie }) {
-  const movies = catalog.items.filter((item) => ["movie", "movies", "film", "films"].includes(item.categoryId.toLowerCase()));
-  const mods = catalog.items.filter((item) => ["mod", "mods"].includes(item.categoryId.toLowerCase()));
+  const kindOf = (categoryId) => {
+    const key = (categoryId || "").toLowerCase();
+    if (["movie", "movies", "film", "films"].includes(key)) return "movies";
+    if (["mod", "mods"].includes(key) || key.startsWith("mod")) return "mods";
+    return catalog.categories.find((category) => category.id.toLowerCase() === key)?.kind ?? "mods";
+  };
+  const movies = catalog.items.filter((item) => kindOf(item.categoryId) === "movies");
+  const mods = catalog.items.filter((item) => kindOf(item.categoryId) === "mods");
   const active = downloads.filter((item) => item.status === "downloading" || item.status === "paused");
   const completed = downloads.filter((item) => item.status === "completed").length;
   const name = account.display_name || account.username;
@@ -29752,9 +29759,8 @@ const navItems = [
   { label: "Movies", icon: Clapperboard, title: "Filmes" },
   { label: "Mods", icon: PackageOpen, title: "MODs" }
 ];
-function getCategoryCount(items, category) {
-  const matches = category === "Movies" ? ["movie", "movies", "film", "films"] : ["mod", "mods"];
-  return items.filter((item) => matches.includes(item.categoryId.toLowerCase())).length;
+function getCategoryCount(items, catalog, category) {
+  return items.filter((item) => catalogKind(catalog, item.categoryId) === (category === "Movies" ? "movies" : "mods")).length;
 }
 const THEME_OPTIONS = [
   {
@@ -29817,6 +29823,7 @@ function WindowControls({ floating = false }) {
 }
 function App() {
   const [page, setPage] = reactExports.useState("Home");
+  const [categoryFilter, setCategoryFilter] = reactExports.useState(null);
   const [query, setQuery] = reactExports.useState("");
   const [catalog, setCatalog] = reactExports.useState({ schemaVersion: 1, updatedAt: "", categories: [], items: [] });
   const catalogRef = reactExports.useRef(catalog);
@@ -30221,11 +30228,12 @@ function App() {
     const affected = added[0] ?? updated ?? removed;
     if (affected) {
       const action = added.length > 0 ? "Adicionado" : updated ? "Atualizado" : "Removido";
-      void window.pxgg.showAppNotification(affected.categoryId, getCatalogCategoryLabel(affected.categoryId), affected.name, action).catch(() => void 0);
+      void window.pxgg.showAppNotification(affected.categoryId, getCatalogCategoryLabel(catalog, affected.categoryId), affected.name, action).catch(() => void 0);
     }
   };
   const navigate = (next) => {
     setMobileMenuOpen(false);
+    setCategoryFilter(null);
     setPage(next);
   };
   const startCatalogItem = async (item) => {
@@ -30330,8 +30338,29 @@ function App() {
       /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Navegação principal", children: navItems.map(({ label, icon: Icon2, title }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `nav-item ${page === label ? "active" : ""}`, onClick: () => navigate(label), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Icon2, { size: 18, strokeWidth: 1.8 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: title ?? label }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: label === "Movies" || label === "Mods" ? getCategoryCount(catalog.items, label) : "" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: label === "Movies" || label === "Mods" ? getCategoryCount(catalog.items, catalog, label) : "" })
       ] }, label)) }),
+      catalog.categories.some((category) => !["mods", "movies"].includes(category.id.toLowerCase())) && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "library-label", children: "CATEGORIAS" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Categorias do catálogo", children: catalog.categories.filter((category) => !["mods", "movies"].includes(category.id.toLowerCase())).map((category) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            className: `nav-item ${categoryFilter === category.id ? "active" : ""}`,
+            title: `Ver só ${category.name}`,
+            onClick: () => {
+              setMobileMenuOpen(false);
+              setCategoryFilter((current) => current === category.id ? null : category.id);
+              setPage(category.kind === "movies" ? "Movies" : "Mods");
+            },
+            children: [
+              category.kind === "movies" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 18, strokeWidth: 1.8 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(PackageOpen, { size: 18, strokeWidth: 1.8 }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: category.name }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: catalog.items.filter((item) => item.categoryId === category.id).length || "" })
+            ]
+          },
+          category.id
+        )) })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "library-label", children: "COMUNIDADE" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Comunidade", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: `nav-item ${page === "Community" ? "active" : ""}`, onClick: () => navigate("Community"), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { size: 18, strokeWidth: 1.8 }),
@@ -30438,7 +30467,7 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
           ] })
         ] }),
-        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPanel, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, filter: categoryFilter, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPanel, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(SettingsPanel, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -30999,12 +31028,20 @@ function CatalogItemCover({ item, icon: Icon2, isMovie }) {
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "item-version", children: isMovie && duration ? `${duration} min` : item.version ? `v${item.version}` : "" })
   ] });
 }
-function CatalogView({ page, catalog, query, start, ratings, favorites, onToggleFavorite, onRate, onFeedback }) {
+function catalogKind(catalog, categoryId) {
+  const key = (categoryId || "").toLowerCase();
+  if (key === "movie" || key === "movies" || key === "film" || key === "films") return "movies";
+  if (key === "mod" || key === "mods" || key.startsWith("mod")) return "mods";
+  const match = catalog.categories.find((c) => c.id.toLowerCase() === key) || catalog.categories.find((c) => c.name.toLowerCase() === key);
+  return match?.kind ?? "mods";
+}
+function CatalogView({ page, catalog, query, filter, start, ratings, favorites, onToggleFavorite, onRate, onFeedback }) {
   const prefix = page === "Movies" ? "movie" : page === "AgentsAI" ? "agent" : "mod";
   const items = catalog.items.filter((i) => {
     const id = i.categoryId.toLowerCase();
-    const belongs = prefix === "movie" ? id === "movie" || id === "movies" || id === "film" || id === "films" : prefix === "mod" ? id === "mod" || id === "mods" || id.startsWith("mod") : prefix === "agent" ? id.startsWith("agent") : id === "mod" || id === "mods" || id.startsWith("mod");
-    return belongs && `${i.name} ${i.description} ${i.tags.join(" ")}`.toLowerCase().includes(query.toLowerCase());
+    const belongs = prefix === "agent" ? id.startsWith("agent") : catalogKind(catalog, i.categoryId) === (prefix === "movie" ? "movies" : "mods");
+    const within = !filter || i.categoryId === filter;
+    return belongs && within && `${i.name} ${i.description} ${i.tags.join(" ")}`.toLowerCase().includes(query.toLowerCase());
   });
   items.sort((a, b) => (ratings[`${b.categoryId}:${b.id}`]?.positive ?? 0) - (ratings[`${a.categoryId}:${a.id}`]?.positive ?? 0) || a.name.localeCompare(b.name));
   const Icon2 = page === "Movies" ? Clapperboard : page === "AgentsAI" ? Bot : PackageOpen;
@@ -32489,8 +32526,10 @@ function ThemeBrowser({ prefs, setPrefs, appearance, onToggleAppearance }) {
     info && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "settings-feedback", role: "status", children: info })
   ] });
 }
-function getCatalogCategoryLabel(categoryId) {
-  return { mods: "Mods", movies: "Filmes", agents: "Agents AI", "agents-ai": "Agents AI" }[categoryId] ?? "Biblioteca";
+function getCatalogCategoryLabel(catalog, categoryId) {
+  const key = (categoryId || "").toLowerCase();
+  const known = { mods: "Mods", movies: "Filmes", agents: "Agents AI", "agents-ai": "Agents AI" }[key];
+  return known ?? catalog.categories.find((c) => c.id.toLowerCase() === key)?.name ?? "Biblioteca";
 }
 if (!window.pxgg) {
   const getStoredPrefs = () => {
@@ -32511,7 +32550,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.23-mobile",
+    getAppVersion: async () => "0.2.24-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },
