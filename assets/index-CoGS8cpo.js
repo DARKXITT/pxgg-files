@@ -29875,7 +29875,7 @@ function App() {
   const [playingMovie, setPlayingMovie] = reactExports.useState(null);
   const [movieLoading, setMovieLoading] = reactExports.useState(false);
   const [detectedTitle, setDetectedTitle] = reactExports.useState("");
-  const presencePage = session && account ? playingMovie ? "Movies" : page : "Home";
+  const presencePage = session && account ? playingMovie ? "Movies" : page === "Category" ? catalogKind(catalog, categoryFilter ?? "") === "movies" ? "Movies" : "Mods" : page : "Home";
   const presenceMovie = session && account ? playingMovie ? playingMovie.item.tags.some((tag) => /^site$/i.test(tag)) || /pobre\s*flix|xilften/i.test(playingMovie.item.name) ? detectedTitle : detectedTitle || playingMovie.item.name : void 0 : void 0;
   reactExports.useEffect(() => {
     window.pxgg.updatePresence?.(presencePage, presenceMovie);
@@ -30242,10 +30242,10 @@ function App() {
   const zoneCategories = customCategories.filter((category) => category.section !== "library");
   const openCategory = (category) => {
     setMobileMenuOpen(false);
-    setCategoryFilter((current) => current === category.id ? null : category.id);
-    const holdsMovies = catalog.items.some((item) => item.categoryId === category.id && Boolean(item.media?.playbackUrl));
-    setPage(holdsMovies ? "Movies" : "Mods");
+    setCategoryFilter(category.id);
+    setPage("Category");
   };
+  const activeCategory = catalog.categories.find((category) => category.id === categoryFilter) ?? null;
   const startCatalogItem = async (item) => {
     try {
       const source = item.sources[0];
@@ -30440,7 +30440,7 @@ function App() {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "breadcrumb", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "PXGG Hub" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "slash", children: "/" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Themes" ? "Temas" : page === "Downloads" ? "Transferências" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "AgentsAI" ? "PXGG Agent" : "Início" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: page === "Home" ? "Início" : page === "Config" ? "Definições" : page === "Themes" ? "Temas" : page === "Downloads" ? "Transferências" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "Category" ? activeCategory?.name ?? "Categoria" : page === "AgentsAI" ? "PXGG Agent" : "Início" })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "top-actions", children: [
@@ -30466,28 +30466,28 @@ function App() {
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eyebrow", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kicker-line" }),
               " ",
-              page === "AgentsAI" ? "OFICIAL PXGG STUDIOS" : "BIBLIOTECA PXGG"
+              page === "AgentsAI" ? "OFICIAL PXGG STUDIOS" : page === "Category" ? "CATEGORIA PXGG" : "BIBLIOTECA PXGG"
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { children: [
-              page === "Config" ? "Preferências" : page === "Themes" ? "Temas" : page === "Community" ? "Comunidade" : page === "AgentsAI" ? "PXGG Agent" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page,
+              page === "Config" ? "Preferências" : page === "Themes" ? "Temas" : page === "Community" ? "Comunidade" : page === "AgentsAI" ? "PXGG Agent" : page === "Mods" ? "MODs" : page === "Movies" ? "Filmes" : page === "Category" ? activeCategory?.name ?? "Categoria" : page,
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "accent-dot", children: "." })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Movies" ? "Filmes para ver diretamente no PXGG Hub." : page === "Mods" ? "Conteúdo, mods e personalizações para a tua biblioteca." : page === "Themes" ? "Escolhe o tema e vê uma pré-visualização pequena do Hub no modo claro ou escuro." : page === "Community" ? "Encontra quem está no PXGG Hub e adiciona pessoas à tua lista de amigos." : page === "AgentsAI" ? "O teu agente de código autónomo no desktop. Desenvolve com IA, executa ferramentas nativas e gere projetos com total privacidade." : "Define como o PXGG Hub funciona no teu PC." })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: page === "Category" ? "Tudo o que foi publicado nesta categoria do PXGG Hub." : page === "Movies" ? "Filmes para ver diretamente no PXGG Hub." : page === "Mods" ? "Conteúdo, mods e personalizações para a tua biblioteca." : page === "Themes" ? "Escolhe o tema e vê uma pré-visualização pequena do Hub no modo claro ou escuro." : page === "Community" ? "Encontra quem está no PXGG Hub e adiciona pessoas à tua lista de amigos." : page === "AgentsAI" ? "O teu agente de código autónomo no desktop. Desenvolve com IA, executa ferramentas nativas e gere projetos com total privacidade." : "Define como o PXGG Hub funciona no teu PC." })
           ] }),
-          ["Movies", "Mods", "Community", "AgentsAI"].includes(page) && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "search-box", children: [
+          ["Movies", "Mods", "Category", "Community", "AgentsAI"].includes(page) && /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "search-box", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 16 }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               "input",
               {
                 value: query,
                 onChange: (e) => setQuery(e.target.value),
-                placeholder: page === "Movies" ? "Pesquisar filmes..." : page === "Community" ? "Pesquisar membros..." : page === "AgentsAI" ? "Pesquisar recursos do PXGG Agent..." : "Pesquisar mods..."
+                placeholder: page === "Category" ? "Pesquisar nesta categoria..." : page === "Movies" ? "Pesquisar filmes..." : page === "Community" ? "Pesquisar membros..." : page === "AgentsAI" ? "Pesquisar recursos do PXGG Agent..." : "Pesquisar mods..."
               }
             ),
             /* @__PURE__ */ jsxRuntimeExports.jsx("kbd", { children: "⌘ K" })
           ] })
         ] }),
-        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, filter: categoryFilter, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPanel, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        page === "AgentsAI" && canUseAgent ? /* @__PURE__ */ jsxRuntimeExports.jsx(PXGGAgentView, { onNotice: setNotice, onAward: awardBadge }) : page === "Movies" || page === "Mods" || page === "Category" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogView, { page, catalog: visibleCatalog, query, filter: categoryFilter, ratings, favorites, onToggleFavorite: toggleFavorite, onRate: rateCatalogItem, onFeedback: setFeedbackItem, start: page === "Movies" ? (item) => void playMovie(item) : (item) => void startCatalogItem(item) }) : page === "Downloads" ? /* @__PURE__ */ jsxRuntimeExports.jsx(DownloadsPanel, { downloads, onClearHistory: clearDownloadHistory }) : page === "Themes" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ThemeBrowser, { prefs, setPrefs, appearance, onToggleAppearance: () => void toggleAppearance() }) : page === "Community" ? /* @__PURE__ */ jsxRuntimeExports.jsx(CommunityView, { session, account, query, onNotice: setNotice, onPendingChange: setPendingFriendCount, onFriendsChange: setSidebarFriends }) : page === "Config" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(SettingsPanel, { appVersion, prefs, setPrefs, updateState, onCheckUpdates: () => void window.pxgg.checkForUpdates().catch((error) => setUpdateState({ status: "error", message: String(error) })), onDownloadUpdate: () => void window.pxgg.downloadUpdate().catch((error) => setUpdateState({ status: "error", message: String(error) })) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(DeviceManagement, { trusted: trustedDevices, onRefresh: () => deviceCredential && void refreshDeviceLists(session, deviceCredential, true), onRevoke: revokeDevice })
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -31062,16 +31062,17 @@ function CatalogView({ page, catalog, query, filter, start, ratings, favorites, 
   const prefix = page === "Movies" ? "movie" : page === "AgentsAI" ? "agent" : "mod";
   const items = catalog.items.filter((i) => {
     const id = i.categoryId.toLowerCase();
-    const belongs = prefix === "agent" ? id.startsWith("agent") : catalogKind(catalog, i.categoryId) === (prefix === "movie" ? "movies" : "mods");
+    const belongs = page === "Category" ? i.categoryId === filter : prefix === "agent" ? id.startsWith("agent") : catalogKind(catalog, i.categoryId) === (prefix === "movie" ? "movies" : "mods");
     const within = !filter || i.categoryId === filter;
     return belongs && within && `${i.name} ${i.description} ${i.tags.join(" ")}`.toLowerCase().includes(query.toLowerCase());
   });
   items.sort((a, b) => (ratings[`${b.categoryId}:${b.id}`]?.positive ?? 0) - (ratings[`${a.categoryId}:${a.id}`]?.positive ?? 0) || a.name.localeCompare(b.name));
   const Icon2 = page === "Movies" ? Clapperboard : page === "AgentsAI" ? Bot : PackageOpen;
+  const isMovieItem = (item) => page === "Movies" || Boolean(item.media?.playbackUrl);
   return items.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `catalog-grid ${page === "Movies" ? "movie-grid" : ""}`, children: items.map((i) => {
     const summary = ratings[`${i.categoryId}:${i.id}`] ?? { positive: 0, negative: 0, myReaction: null };
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: `item-card ${page === "Movies" ? "movie-card" : ""}`, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogItemCover, { item: i, icon: Icon2, isMovie: page === "Movies" }),
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: `item-card ${isMovieItem(i) ? "movie-card" : ""}`, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(CatalogItemCover, { item: i, icon: isMovieItem(i) ? Clapperboard : Icon2, isMovie: isMovieItem(i) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "item-body", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "item-card-heading", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: i.name }),
@@ -31097,7 +31098,7 @@ function CatalogView({ page, catalog, query, filter, start, ratings, favorites, 
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Comentários" })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button item-action-button", disabled: page === "Movies" ? !i.media?.playbackUrl && !i.media?.storagePath : !i.sources.length, onClick: () => start(i), children: page === "Movies" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "primary-button item-action-button", disabled: isMovieItem(i) ? !i.media?.playbackUrl && !i.media?.storagePath : !i.sources.length, onClick: () => start(i), children: isMovieItem(i) ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 14, fill: "currentColor" }),
           " Ver agora"
         ] }) : i.sources[0]?.type === "external" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -32573,7 +32574,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.25-mobile",
+    getAppVersion: async () => "0.2.26-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },
