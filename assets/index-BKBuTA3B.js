@@ -28250,8 +28250,8 @@ async function listHubCategories(session) {
     const message = String(error).toLowerCase();
     if (message.includes("hub_categories") && (message.includes("does not exist") || message.includes("schema cache") || message.includes("pgrst205") || message.includes("404"))) {
       return [
-        { id: "mods", slug: "mods", name: "Mods", icon: "puzzle", kind: "mods", sort_order: 10, created_at: "" },
-        { id: "movies", slug: "movies", name: "Filmes", icon: "clapperboard", kind: "movies", sort_order: 20, created_at: "" }
+        { id: "mods", slug: "mods", name: "Mods", icon: "puzzle", kind: "mods", section: "library", sort_order: 10, created_at: "" },
+        { id: "movies", slug: "movies", name: "Filmes", icon: "clapperboard", kind: "movies", section: "library", sort_order: 20, created_at: "" }
       ];
     }
     throw error;
@@ -28310,7 +28310,8 @@ async function getCatalog(session) {
     name: category.name,
     icon: category.icon || (category.kind === "movies" ? "clapperboard" : "puzzle"),
     order: category.sort_order ?? 100,
-    kind: category.kind ?? (category.slug === "movies" ? "movies" : "mods")
+    kind: category.kind ?? (category.slug === "movies" ? "movies" : "mods"),
+    section: category.section === "library" ? "library" : "categories"
   }));
   return { schemaVersion: 1, updatedAt: timestamps.at(-1) ?? (/* @__PURE__ */ new Date()).toISOString(), categories, items: [...modItems, ...movieItems] };
 }
@@ -30236,6 +30237,15 @@ function App() {
     setCategoryFilter(null);
     setPage(next);
   };
+  const customCategories = catalog.categories.filter((category) => !["mods", "movies"].includes(category.id.toLowerCase()));
+  const libraryCategories = customCategories.filter((category) => category.section === "library");
+  const zoneCategories = customCategories.filter((category) => category.section !== "library");
+  const openCategory = (category) => {
+    setMobileMenuOpen(false);
+    setCategoryFilter((current) => current === category.id ? null : category.id);
+    const holdsMovies = catalog.items.some((item) => item.categoryId === category.id && Boolean(item.media?.playbackUrl));
+    setPage(holdsMovies ? "Movies" : "Mods");
+  };
   const startCatalogItem = async (item) => {
     try {
       const source = item.sources[0];
@@ -30340,20 +30350,30 @@ function App() {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: title ?? label }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: label === "Movies" || label === "Mods" ? getCategoryCount(catalog.items, catalog, label) : "" })
       ] }, label)) }),
-      catalog.categories.some((category) => !["mods", "movies"].includes(category.id.toLowerCase())) && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      libraryCategories.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Categorias da biblioteca", children: libraryCategories.map((category) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          className: `nav-item ${categoryFilter === category.id ? "active" : ""}`,
+          title: `Ver só ${category.name}`,
+          onClick: () => openCategory(category),
+          children: [
+            catalogKind(catalog, category.id) === "movies" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 18, strokeWidth: 1.8 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(PackageOpen, { size: 18, strokeWidth: 1.8 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: category.name }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: catalog.items.filter((item) => item.categoryId === category.id).length || "" })
+          ]
+        },
+        category.id
+      )) }),
+      zoneCategories.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "library-label", children: "CATEGORIAS" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Categorias do catálogo", children: catalog.categories.filter((category) => !["mods", "movies"].includes(category.id.toLowerCase())).map((category) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { className: "navigation", "aria-label": "Categorias do catálogo", children: zoneCategories.map((category) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "button",
           {
             className: `nav-item ${categoryFilter === category.id ? "active" : ""}`,
             title: `Ver só ${category.name}`,
-            onClick: () => {
-              setMobileMenuOpen(false);
-              setCategoryFilter((current) => current === category.id ? null : category.id);
-              setPage(category.kind === "movies" ? "Movies" : "Mods");
-            },
+            onClick: () => openCategory(category),
             children: [
-              category.kind === "movies" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 18, strokeWidth: 1.8 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(PackageOpen, { size: 18, strokeWidth: 1.8 }),
+              catalogKind(catalog, category.id) === "movies" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Clapperboard, { size: 18, strokeWidth: 1.8 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(PackageOpen, { size: 18, strokeWidth: 1.8 }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: category.name }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-count", children: catalog.items.filter((item) => item.categoryId === category.id).length || "" })
             ]
@@ -31032,6 +31052,9 @@ function catalogKind(catalog, categoryId) {
   const key = (categoryId || "").toLowerCase();
   if (key === "movie" || key === "movies" || key === "film" || key === "films") return "movies";
   if (key === "mod" || key === "mods" || key.startsWith("mod")) return "mods";
+  const scoped = catalog.items.filter((i) => i.categoryId === categoryId);
+  if (scoped.some((i) => Boolean(i.media?.playbackUrl))) return "movies";
+  if (scoped.length) return "mods";
   const match = catalog.categories.find((c) => c.id.toLowerCase() === key) || catalog.categories.find((c) => c.name.toLowerCase() === key);
   return match?.kind ?? "mods";
 }
@@ -32550,7 +32573,7 @@ if (!window.pxgg) {
     };
   };
   window.pxgg = {
-    getAppVersion: async () => "0.2.24-mobile",
+    getAppVersion: async () => "0.2.25-mobile",
     getPasswordRecovery: async () => null,
     onPasswordRecovery: () => () => {
     },
